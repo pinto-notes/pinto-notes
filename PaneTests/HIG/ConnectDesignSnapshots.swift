@@ -98,7 +98,8 @@ import UIKit
                 .font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.muted)
             Text(ai == .chatgpt ? "Paste, then Create. Then Allow." : "Allow.")
                 .font(.system(size: 28, weight: .heavy)).foregroundStyle(Color.ink)
-            Text("Their step, not ours. Pinto Notes waits and moves on by itself.")
+            Text(ai == .chatgpt ? "ChatGPT\u{2019}s step, not ours. Pinto Notes waits and moves on by itself."
+                                : "Our Allow page, opened by \(ai.title). Pinto Notes moves on by itself.")
                 .font(.system(size: 14)).foregroundStyle(Color.muted)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
