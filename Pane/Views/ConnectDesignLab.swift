@@ -978,17 +978,19 @@ enum ConnectV3 {
     #endif
     static let others = "Other AIs"
 
-    /// While it happens: where the person finishes, in a few words.
-    static func waiting(_ ai: AI) -> String {
+    /// While it happens: where the person finishes, in a few words. `claudeCLI`: only the `claude`
+    /// command is on this Mac (no Claude app), so Claude means adding it to Claude Code directly.
+    static func waiting(_ ai: AI, claudeCLI: Bool = false) -> String {
         #if os(macOS)
-        switch ai {
+        if ai == .claude, claudeCLI { return "Adding it to Claude Code\u{2026}" }
+        return switch ai {
         case .chatgpt: "Finish on chatgpt.com. The link is copied."
         case .claude: "Finish in Claude: choose Connect."
         case .claudeCode, .codex: "Adding it to \(ai.title)\u{2026}"
         case .other: "Link copied. Paste it in your AI app."
         }
         #else
-        switch ai {
+        return switch ai {
         case .claude: "Finish in the Claude app: choose Connect."
         case .other: "Link copied. Paste it in your AI app."
         default: "Sent to your Mac. Finish there."
@@ -1031,6 +1033,14 @@ enum ConnectV3 {
             }
             return ConnectV3.all.filter(out.contains)
         }
+
+        /// Claude Code without the Claude app: Claude is then added to Claude Code directly (a hidden
+        /// `claude mcp add`), which works on a claude.ai login and on an API key alike. With the app
+        /// there too, the claude.ai connector covers both.
+        static func claudeCLIOnly() -> Bool {
+            NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.anthropic.claudefordesktop") == nil
+                && places().contains { FileManager.default.isExecutableFile(atPath: "\($0)/claude") }
+        }
         #else
         static let schemes: [(AI, String)] = [(.chatgpt, "chatgpt://"), (.claude, "claude://")]
 
@@ -1051,6 +1061,8 @@ struct ConnectV3Choices: View {
     var pressed = false
     /// Connected already (in this step or before): each row says so, and stays where it is.
     var connected: [AI] = []
+    /// Claude is here only as the `claude` command: pressing Claude adds it to Claude Code directly.
+    var claudeCLI = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var top: [AI] { found.isEmpty ? ConnectV3.popular : found }
@@ -1099,7 +1111,7 @@ struct ConnectV3Choices: View {
 
     private func detail(_ a: AI) -> String {
         switch state(a) {
-        case .waiting: ConnectV3.waiting(a)
+        case .waiting: ConnectV3.waiting(a, claudeCLI: claudeCLI)
         case .connected: "Connected"
         case .failed: ConnectV3.failed(a)
         default: ConnectV3.line(a)
@@ -1206,13 +1218,14 @@ struct ConnectV3Screen: View {
     var pressed = false
     /// Connected before the one in progress.
     var connected: [AI] = []
+    var claudeCLI = false
 
     private var done: [AI] { connected + (phase == .connected ? [ai].compactMap { $0 } : []) }
 
     var body: some View {
         ConnectV3Frame(next: done.isEmpty ? nil : "Continue") {
             ConnectV3Choices(found: found, ai: phase == .connected ? nil : ai, phase: phase == .connected ? .rest : phase,
-                             pressed: pressed, connected: done)
+                             pressed: pressed, connected: done, claudeCLI: claudeCLI)
         }
     }
 }

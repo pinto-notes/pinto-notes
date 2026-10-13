@@ -264,6 +264,17 @@ import UIKit
             ("claude-6-connected", AnyView(ConnectV3Screen(found: foundMac, ai: .claude, phase: .connected))),
             ("claude-7-theirs", AnyView(JourneyBrowser(address: "claude.ai/settings/connectors", tab: "Claude") { JourneyPages.connected("Claude") })),
         ]
+        // Claude with only the `claude` command on this Mac: added to Claude Code directly, no claude.ai detour.
+        let cli: [AI] = [.claude]
+        out += [
+            ("claudecli-1-press", AnyView(ConnectV3Screen(found: cli, ai: .claude, pressed: true, claudeCLI: true))),
+            ("claudecli-2-waiting", AnyView(ConnectV3Screen(found: cli, ai: .claude, phase: .waiting, claudeCLI: true))),
+            ("claudecli-3-ourpage", AnyView(JourneyBrowser(address: "pintonotes.com/connect", tab: "Pinto Notes") {
+                ZStack(alignment: .top) { JourneyPages.ourPage(for: "Claude Code"); JourneyPages.openAppAsk.padding(.top, 16) }
+            })),
+            ("claudecli-4-allow", AnyView(JourneyOverApp { allow(.claudeCode).frame(width: 420) })),
+            ("claudecli-5-connected", AnyView(ConnectV3Screen(found: cli, ai: .claude, phase: .connected, claudeCLI: true))),
+        ]
         // Claude Code and Codex: Pinto Notes adds itself; the AI opens our page for the Allow.
         for ai in [AI.codex] {
             let found: [AI] = foundMac
