@@ -21,6 +21,8 @@ enum ConnectDesign {
             case .other: "Another AI"
             }
         }
+        /// The name in a sentence.
+        var named: String { self == .other ? "Your AI" : title }
         /// Runs in a terminal: the Mac app can add it itself.
         var terminal: Bool { self == .claudeCode || self == .codex }
 
@@ -297,7 +299,7 @@ struct ConnectDesignA: View {
         case .rest: Text(ai.promise).foregroundStyle(Color.muted)
         case .waiting: Text(ai.waiting).foregroundStyle(Color.ink)
         case .failed: Text(ai.failed).foregroundStyle(Color.ink)
-        case .connected: Text("\(ai.title) is connected. Moving on\u{2026}").foregroundStyle(Color.ink)
+        case .connected: Text("\(ai.named) is connected. Moving on\u{2026}").foregroundStyle(Color.ink)
         case .disconnecting: Text("\(ai.title) loses access right away.").foregroundStyle(Color.muted)
         }
     }
@@ -410,7 +412,7 @@ struct ConnectDesignB: View {
         HStack(spacing: 12) {
             ConnectDesign.Mark(ai: ai, size: 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(ai.title) is connected").font(ConnectDesign.Metrics.name).foregroundStyle(Color.ink)
+                Text("\(ai.named) is connected").font(ConnectDesign.Metrics.name).foregroundStyle(Color.ink)
                 Text(look.place == .flow ? "Moving on\u{2026}" : "Ask \(ai.title) about your notes any time.")
                     .font(ConnectDesign.Metrics.status).foregroundStyle(Color.muted)
             }
@@ -551,7 +553,8 @@ struct ConnectDesignC: View {
                 row(ai)
             }
         }
-        .background(Color(Palette.field), in: .rect(cornerRadius: 12, style: .continuous))
+        .background(Color(Palette.field))
+        .clipShape(.rect(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color(Palette.fieldHairline), lineWidth: 1))
     }
 
