@@ -1053,7 +1053,8 @@ struct ConnectV3Choices: View {
         VStack(alignment: .leading, spacing: 8) {
             if !found.isEmpty { header(ConnectV3.here) }
             VStack(spacing: Big.gap) { ForEach(top) { big($0) } }
-            if let ai, phase == .failed {
+            // The fix sits under the group that holds the AI that failed.
+            if let ai, phase == .failed, top.contains(ai) {
                 ConnectDesign.Primary(title: ai.retry).padding(.top, 4)
             }
             header(ConnectV3.others).padding(.top, 14)
@@ -1067,6 +1068,9 @@ struct ConnectV3Choices: View {
             .background(Color(Palette.field))
             .clipShape(shape)
             .overlay(shape.strokeBorder(Color(Palette.fieldHairline), lineWidth: 1))
+            if let ai, phase == .failed, rest.contains(ai) {
+                ConnectDesign.Primary(title: ai.retry).padding(.top, 4)
+            }
         }
     }
 

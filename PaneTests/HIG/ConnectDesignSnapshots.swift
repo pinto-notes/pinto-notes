@@ -269,7 +269,8 @@ import UIKit
                 })),
                 ("\(ai.rawValue)-4-allow", AnyView(JourneyOverApp { allow(ai).frame(width: 420) })),
                 ("\(ai.rawValue)-5-connected", AnyView(ConnectV3Screen(found: found, ai: ai, phase: .connected))),
-                ("\(ai.rawValue)-6-failed", AnyView(ConnectV3Screen(found: found, ai: ai, phase: .failed))),
+                // Not installed after all: it isn't on top, and the fix is to get it.
+                ("\(ai.rawValue)-6-failed", AnyView(ConnectV3Screen(found: found.filter { $0 != ai }, ai: ai, phase: .failed))),
             ]
         }
         // Another AI: the link.
@@ -281,6 +282,7 @@ import UIKit
             })),
             ("other-4-allow", AnyView(JourneyOverApp { allow(.other).frame(width: 420) })),
             ("other-5-connected", AnyView(ConnectV3Screen(found: foundMac, ai: .other, phase: .connected))),
+            ("other-6-failed", AnyView(ConnectV3Screen(found: foundMac, ai: .other, phase: .failed))),
             ("chatgpt-9-failed", AnyView(ConnectV3Screen(found: none, ai: .chatgpt, phase: .failed))),
             ("claude-8-failed", AnyView(ConnectV3Screen(found: foundMac, ai: .claude, phase: .failed))),
         ]
