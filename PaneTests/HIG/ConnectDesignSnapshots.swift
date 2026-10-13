@@ -12,41 +12,72 @@ import UIKit
     typealias Look = ConnectDesign.Look
     static var dir: URL? { ProcessInfo.processInfo.environment["AMBER_HIG_SHOTS"].map { URL(fileURLWithPath: $0) } }
 
-    /// (name, look, light too)
-    static func looks(_ alt: ConnectDesign.Alt) -> [(String, Look, Bool)] {
-        var out: [(String, Look, Bool)] = []
+    /// The first look for one AI in one alternative: what the person sees the moment they choose it.
+    static func start(_ alt: ConnectDesign.Alt, _ ai: ConnectDesign.AI) -> Look {
+        switch alt {
+        case .a: Look(alt: .a, ai: ai, pressed: true)
+        case .b: Look(alt: .b, ai: ai)
+        case .c: Look.foundHere.contains(ai) ? Look(alt: .c, ai: ai, found: [ai]) : Look(alt: .c, ai: ai, picking: true, pressed: true)
+        }
+    }
+
+    static func state(_ alt: ConnectDesign.Alt, _ ai: ConnectDesign.AI, _ phase: ConnectDesign.Phase) -> Look {
+        var look = start(alt, ai)
+        look.phase = phase
+        look.pressed = false
+        return look
+    }
+
+    static let phases: [(String, ConnectDesign.Phase?)] = [("1-start", nil), ("2-waiting", .waiting), ("3-connected", .connected), ("4-failed", .failed)]
+
+    /// (name, look): every one is drawn light and dark.
+    static func looks(_ alt: ConnectDesign.Alt) -> [(String, Look)] {
         let a = alt.rawValue
-        for place in ConnectDesign.Place.allCases {
-            out.append(("\(a)-\(place.rawValue)-0-rest", Look(alt: alt, place: place), true))
-            let phases: [ConnectDesign.Phase] = place == .flow ? [.waiting, .connected, .failed] : [.waiting, .connected, .failed, .disconnecting]
-            for ai in ConnectDesign.AI.allCases {
-                if alt == .b { out.append(("\(a)-\(place.rawValue)-\(ai.rawValue)-1-picked", Look(alt: alt, place: place, ai: ai), false)) }
-                for (i, phase) in phases.enumerated() {
-                    var look = Look(alt: alt, place: place, ai: ai, phase: phase)
-                    // C: what it found is the main path; another AI comes through "Use a different AI".
-                    if alt == .c, !Look.foundHere.contains(ai) { look.picking = true }
-                    if alt == .c, Look.foundHere.contains(ai) { look.found = [ai] }
-                    out.append(("\(a)-\(place.rawValue)-\(ai.rawValue)-\(i + 2)-\(phase.rawValue)", look, false))
-                }
-            }
-            if place != .flow {
-                out.append(("\(a)-\(place.rawValue)-9-two-connected", Look(alt: alt, place: place, connected: [.chatgpt, .claudeCode]), true))
+        var out: [(String, Look)] = [("\(a)-flow-0-rest", Look(alt: alt))]
+        for ai in ConnectDesign.AI.allCases {
+            for (name, phase) in phases {
+                out.append(("\(a)-flow-\(ai.rawValue)-\(name)", phase.map { state(alt, ai, $0) } ?? start(alt, ai)))
             }
         }
-        // The press itself.
-        out.append(("\(a)-flow-claude-1-pressed", Look(alt: alt, place: .flow, ai: alt == .c ? nil : .claude, pressed: true), false))
+        // Later, from the sidebar: the sheet, empty and with two connected.
+        out.append(("\(a)-sheet-0-rest", Look(alt: alt, place: .sheet)))
+        out.append(("\(a)-sheet-9-two-connected", Look(alt: alt, place: .sheet, connected: [.chatgpt, .claudeCode])))
         if alt == .c {
             out += [
-                ("C-flow-found-both-waiting", Look(alt: .c, ai: nil, phase: .waiting), false),
-                ("C-flow-found-both-one-done", Look(alt: .c, ai: .claude, phase: .waiting, foundDone: [.claudeCode]), false),
-                ("C-flow-found-both-connected", Look(alt: .c, phase: .connected, foundDone: Look.foundHere), false),
-                ("C-flow-found-both-one-failed", Look(alt: .c, ai: .claude, phase: .failed, foundDone: [.claudeCode]), false),
-                ("C-flow-found-none", Look(alt: .c, found: []), true),
-                ("C-flow-found-three", Look(alt: .c, found: [.claude, .claudeCode, .codex]), false),
-                ("C-flow-use-a-different-ai", Look(alt: .c, picking: true), false),
+                ("C-flow-found-all-waiting", Look(alt: .c, phase: .waiting)),
+                ("C-flow-found-all-one-done", Look(alt: .c, ai: Look.foundHere[0], phase: .waiting, foundDone: [Look.foundHere[1]])),
+                ("C-flow-found-all-connected", Look(alt: .c, phase: .connected, foundDone: Look.foundHere)),
+                ("C-flow-use-a-different-ai", Look(alt: .c, picking: true)),
             ]
         }
         return out
+    }
+
+    /// The frames of the offscreen films, in order, with how long each holds (seconds).
+    static func film(_ alt: ConnectDesign.Alt, _ ai: ConnectDesign.AI) -> [(Look?, Double)] {
+        var frames: [(Look?, Double)] = [(Look(alt: alt), 1.6)]
+        switch alt {
+        case .a:
+            frames.append((Look(alt: .a, ai: ai, pressed: true), 1.4))
+        case .b:
+            frames.append((Look(alt: .b, ai: ai), 1.6))
+            frames.append((Look(alt: .b, ai: ai, pressed: true), 0.5))
+        case .c:
+            if Look.foundHere.contains(ai) {
+                frames.append((Look(alt: .c, pressed: true), 0.6))
+                frames.append((Look(alt: .c, phase: .waiting), 1.6))
+                frames.append((nil, 2.4))
+                frames.append((Look(alt: .c, ai: Look.foundHere.first { $0 != ai }, phase: .waiting, foundDone: [ai]), 1.6))
+                frames.append((Look(alt: .c, phase: .connected, foundDone: Look.foundHere), 2.2))
+                return frames
+            }
+            frames.append((Look(alt: .c, picking: true), 1.4))
+            frames.append((Look(alt: .c, ai: ai, picking: true, pressed: true), 1.2))
+        }
+        frames.append((state(alt, ai, .waiting), 1.8))
+        frames.append((nil, 2.4))
+        frames.append((state(alt, ai, .connected), 2.2))
+        return frames
     }
 
     static func screen(_ look: Look) -> some View {
@@ -55,33 +86,60 @@ import UIKit
             .environment(\.locale, Locale(identifier: "en_US"))
     }
 
-    static let shared: [(String, AnyView)] = {
-        var out: [(String, AnyView)] = []
-        for step in 1...4 { out.append(("chatgpt-guide-step-\(step)", AnyView(ChatGPTFloatingGuide(step: step)))) }
-        out.append(("chatgpt-guide-connected", AnyView(ChatGPTFloatingGuide(connected: true))))
-        out.append(("chatgpt-intro-before", AnyView(ChatGPTIntro().padding(24).frame(width: 400).background(Color(Palette.sheetGround)))))
-        for ai in ConnectDesign.AI.allCases { out.append(("trouble-\(ai.rawValue)", AnyView(ConnectTroubleSheet(ai: ai)))) }
-        return out
-    }()
+    static let shared: [(String, AnyView)] = ConnectDesign.AI.allCases.map { ai in
+        ("trouble-\(ai.rawValue)", AnyView(ConnectTroubleSheet(ai: ai)))
+    }
+
+    /// The film's card for the part that happens in someone else's window.
+    static func elsewhere(_ ai: ConnectDesign.AI) -> some View {
+        VStack(spacing: 14) {
+            ConnectDesign.Mark(ai: ai, size: 64)
+            Text(ai == .chatgpt ? "Meanwhile, on ChatGPT\u{2019}s page" : "Meanwhile, in the browser")
+                .font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.muted)
+            Text(ai == .chatgpt ? "Paste, then Create. Then Allow." : "Allow.")
+                .font(.system(size: 28, weight: .heavy)).foregroundStyle(Color.ink)
+            Text("Their step, not ours. Pinto Notes waits and moves on by itself.")
+                .font(.system(size: 14)).foregroundStyle(Color.muted)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(Palette.sheetGround))
+    }
 
     #if os(macOS)
     @Test(arguments: ConnectDesign.Alt.allCases)
     func mac(alt: ConnectDesign.Alt) async throws {
         guard Self.dir != nil else { return }
-        for (name, look, light) in Self.looks(alt) {
-            for dark in light ? [true, false] : [true] {
-                let file = "mac-\(name)-\(dark ? "dark" : "light")"
-                if look.place == .flow {
-                    try await AppSnapshotTests.shoot(Self.screen(look).containerBackground(for: .window) { Backdrop() }, name: file,
-                                                     size: WelcomeFlow.size, dark: dark, toolbar: false, card: true, wait: 0.7)
+        for (name, look) in Self.looks(alt) {
+            for dark in [true, false] { try await Self.macShot(look, "mac-\(name)-\(dark ? "dark" : "light")", dark: dark) }
+        }
+        let card = ConnectDesignCard(alt: alt).frame(width: 230).padding(10).background(Color(Palette.sheetGround)).tint(Color(PColor.paneAccent))
+        try await AppSnapshotTests.render(card, name: "mac-\(alt.rawValue)-sidebar-card-dark", dark: true, wait: 0.6)
+    }
+
+    static func macShot(_ look: Look, _ file: String, dark: Bool) async throws {
+        if look.place == .flow {
+            try await AppSnapshotTests.shoot(Self.screen(look).containerBackground(for: .window) { Backdrop() }, name: file,
+                                             size: WelcomeFlow.size, dark: dark, toolbar: false, card: true, wait: 0.7)
+        } else {
+            try await AppSnapshotTests.render(Self.screen(look), name: file, dark: dark, wait: 0.6)
+        }
+    }
+
+    /// Frames for the offscreen films: film-<alt>-<ai>-<nn>-<seconds>.png.
+    @Test(arguments: ConnectDesign.Alt.allCases)
+    func macFilm(alt: ConnectDesign.Alt) async throws {
+        guard Self.dir != nil else { return }
+        for ai in [ConnectDesign.AI.chatgpt, .claudeCode] {
+            for (i, frame) in Self.film(alt, ai).enumerated() {
+                let file = String(format: "film-%@-%@-%02d-%.1f", alt.rawValue, ai.rawValue, i, frame.1)
+                if let look = frame.0 {
+                    try await Self.macShot(look, file, dark: true)
                 } else {
-                    try await AppSnapshotTests.render(Self.screen(look), name: file, dark: dark, wait: 0.6)
+                    try await AppSnapshotTests.shoot(Self.elsewhere(ai).tint(Color(PColor.paneAccent)), name: file, size: WelcomeFlow.size,
+                                                     dark: true, toolbar: false, card: true, wait: 0.5)
                 }
             }
         }
-        // The sidebar card that opens it.
-        let card = ConnectDesignCard(alt: alt).frame(width: 230).padding(10).background(Color(Palette.sheetGround)).tint(Color(PColor.paneAccent))
-        try await AppSnapshotTests.render(card, name: "mac-\(alt.rawValue)-sidebar-card-dark", dark: true, wait: 0.6)
     }
 
     @Test func macShared() async throws {
@@ -114,8 +172,8 @@ import UIKit
     func iPhone(alt: ConnectDesign.Alt) async throws {
         guard let dir = Self.dir else { return }
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        for (name, look, light) in Self.looks(alt) {
-            for dark in light ? [true, false] : [true] {
+        for (name, look) in Self.looks(alt) {
+            for dark in [true, false] {
                 try await Self.draw(Self.screen(look), name: "iphone-\(name)-\(dark ? "dark" : "light")", dark: dark, in: dir)
             }
         }
@@ -124,7 +182,7 @@ import UIKit
     @Test func iPhoneShared() async throws {
         guard let dir = Self.dir else { return }
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        for (name, view) in Self.shared where !name.hasPrefix("chatgpt-guide") {
+        for (name, view) in Self.shared {
             let page = ScrollView { view }.background(Color(Palette.sheetGround)).tint(Color(PColor.paneAccent))
             try await Self.draw(page, name: "iphone-shared-\(name)-dark", dark: true, in: dir)
         }

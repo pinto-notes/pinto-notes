@@ -24,62 +24,80 @@ enum ConnectDesign {
         /// Runs in a terminal: the Mac app can add it itself.
         var terminal: Bool { self == .claudeCode || self == .codex }
 
+        /// On iPhone these finish on the Mac: ChatGPT adds apps only on the web, and the terminal
+        /// AIs live on the computer.
+        var viaMac: Bool {
+            #if os(iOS)
+            self == .chatgpt || terminal
+            #else
+            false
+            #endif
+        }
+
         /// The one button that starts it.
         var connect: String {
-            switch self {
-            case .other: "Copy Link for Your AI"
-            default: "Connect \(title)"
-            }
+            if viaMac { return "Send to My Mac" }
+            return self == .other ? "Copy Link" : "Connect \(title)"
         }
 
         /// What happens, in one plain line, before the press.
         var promise: String {
             #if os(macOS)
             switch self {
-            case .chatgpt: "ChatGPT needs Pinto Notes added once. We show you where."
-            case .claude: "Claude opens. Choose Connect, then Allow."
-            case .claudeCode: "Pinto Notes adds itself to Claude Code. Then choose Allow."
-            case .codex: "Pinto Notes adds itself to Codex. Then choose Allow."
-            case .other: "Paste the link where your AI app adds apps."
+            case .chatgpt: "Needs ChatGPT Plus. We open it and copy the link."
+            case .claude: "Claude opens. You choose Connect."
+            case .claudeCode, .codex: "It adds itself to \(title). You choose Allow."
+            case .other: "We copy a link. Paste it into your AI app."
             }
             #else
             switch self {
-            case .chatgpt: "ChatGPT needs Pinto Notes added once, on a computer."
-            case .claude: "Claude adds it once, on a computer. Then it works here too."
-            case .claudeCode, .codex: "\(title) runs on your computer. Your Mac adds it in one click."
-            case .other: "Paste the link where your AI app adds apps."
+            case .chatgpt: "Needs ChatGPT Plus. Your Mac finishes it."
+            case .claude: "The Claude app opens. You choose Connect."
+            case .claudeCode, .codex: "\(title) lives on your Mac. Your Mac adds it."
+            case .other: "We copy a link. Paste it into your AI app."
             }
             #endif
         }
 
-        /// While it is happening.
+        /// While it is happening: whose step it is now, in a few words.
         var waiting: String {
+            if viaMac { return "Your Mac takes it from here." }
+            switch self {
+            case .chatgpt: return "On ChatGPT\u{2019}s page: paste the link, then Create."
             #if os(macOS)
-            switch self {
-            case .chatgpt: "Follow the steps next to ChatGPT."
-            case .claude: "Choose Connect in Claude, then Allow."
-            case .claudeCode, .codex: "Your browser opened. Choose Allow."
-            case .other: "Link copied. Paste it in your AI app."
-            }
+            case .claude: return "On Claude\u{2019}s page: choose Connect."
             #else
-            switch self {
-            case .other: "Link copied. Paste it in your AI app."
-            default: "Open the link on your computer. This finishes by itself."
-            }
+            case .claude: return "In the Claude app: choose Connect."
             #endif
+            case .claudeCode, .codex: return "In your browser: choose Allow."
+            case .other: return "Link copied. Paste it into your AI app."
+            }
+        }
+
+        /// The short name of the wait, for spinners.
+        var waitingShort: String {
+            if viaMac { return "Waiting for your Mac\u{2026}" }
+            return self == .other ? "Waiting for your AI\u{2026}" : "Waiting for \(title)\u{2026}"
         }
 
         /// Why it stopped, said plainly.
         var failed: String {
-            #if os(iOS)
-            if self != .other { return "\(title) didn\u{2019}t finish on your computer." }
-            #endif
+            if viaMac { return "Your Mac didn\u{2019}t answer. Is Pinto Notes open there?" }
             switch self {
-            case .chatgpt: "ChatGPT didn\u{2019}t finish adding Pinto Notes."
-            case .claude: "Claude didn\u{2019}t finish. The page may have closed."
-            case .claudeCode: "Claude Code isn\u{2019}t on this Mac yet."
-            case .codex: "Codex isn\u{2019}t on this Mac yet."
-            case .other: "Nothing asked to connect yet."
+            case .chatgpt: return "ChatGPT didn\u{2019}t finish adding it."
+            case .claude: return "Claude\u{2019}s page closed before Connect."
+            case .claudeCode, .codex: return "\(title) isn\u{2019}t on this Mac yet."
+            case .other: return "No AI has asked to connect yet."
+            }
+        }
+
+        /// The one way forward from a failure.
+        var retry: String {
+            if viaMac { return "Send Again" }
+            switch self {
+            case .claudeCode, .codex: return "Get \(title)"
+            case .other: return "Copy Link Again"
+            default: return "Try Again"
             }
         }
     }
@@ -107,7 +125,7 @@ enum ConnectDesign {
         #if os(macOS)
         static let foundHere: [AI] = [.claude, .claudeCode]
         #else
-        static let foundHere: [AI] = [.chatgpt]
+        static let foundHere: [AI] = [.chatgpt, .claude]
         #endif
     }
 
@@ -243,9 +261,10 @@ extension ConnectDesign {
     }
 }
 
-// MARK: A: the step is the connector
+// MARK: A: the tile is the button
 
-/// Big AI tiles. Pressing one opens that AI and the tile itself says what is happening.
+/// Five big AI tiles. Pressing one starts it; the tile itself shows what is happening, and one
+/// line under the grid says whose step it is. No filled button on the main path at all.
 struct ConnectDesignA: View {
     let look: ConnectDesign.Look
     typealias AI = ConnectDesign.AI
@@ -264,29 +283,29 @@ struct ConnectDesignA: View {
             LazyVGrid(columns: columns, spacing: Self.gap) {
                 ForEach(AI.allCases) { ai in tile(ai) }
             }
-            if let ai = look.ai, look.phase != .rest {
-                Text(line(ai))
-                    .font(ConnectDesign.Metrics.status)
-                    .foregroundStyle(Color.muted)
+            if let ai = look.ai {
+                line(ai)
+                    .font(ConnectDesign.Metrics.line)
                     .fixedSize(horizontal: false, vertical: true)
                     .transition(.opacity)
             }
         }
     }
 
-    private func line(_ ai: AI) -> String {
+    @ViewBuilder private func line(_ ai: AI) -> some View {
         switch look.phase {
-        case .waiting: ai.waiting
-        case .failed: ai.failed
-        case .connected: "Ask \(ai.title) about your notes any time."
-        case .disconnecting: "\(ai.title) loses access right away."
-        case .rest: ""
+        case .rest: Text(ai.promise).foregroundStyle(Color.muted)
+        case .waiting: Text(ai.waiting).foregroundStyle(Color.ink)
+        case .failed: Text(ai.failed).foregroundStyle(Color.ink)
+        case .connected: Text("\(ai.title) is connected. Moving on\u{2026}").foregroundStyle(Color.ink)
+        case .disconnecting: Text("\(ai.title) loses access right away.").foregroundStyle(Color.muted)
         }
     }
 
     private func tile(_ ai: AI) -> some View {
         let p = phase(ai)
-        let active = look.ai == ai && p == .waiting
+        let lit = look.ai == ai && (p == .waiting || p == .failed || look.pressed)
+        let busy = look.ai != nil && look.ai != ai && (look.phase == .waiting || look.phase == .connected)
         let shape = RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
         return Button {} label: {
             VStack(spacing: 8) {
@@ -304,10 +323,10 @@ struct ConnectDesignA: View {
             }
             .frame(maxWidth: .infinity, minHeight: Self.height)
             .padding(.vertical, 10)
-            .background(active ? Color.amberSoft : Color(Palette.field), in: shape)
-            .overlay(shape.strokeBorder(active ? Color(Palette.amber) : Color(Palette.fieldHairline), lineWidth: active ? 1.5 : 1))
+            .background(lit ? Color.amberSoft : Color(Palette.field), in: shape)
+            .overlay(shape.strokeBorder(lit ? Color(Palette.amber) : Color(Palette.fieldHairline), lineWidth: lit ? 1.5 : 1))
             .scaleEffect(look.pressed && look.ai == ai ? 0.96 : 1)
-            .opacity(look.ai != nil && look.ai != ai && look.phase == .waiting ? 0.45 : 1)
+            .opacity(busy ? 0.45 : 1)
             .contentShape(shape)
         }
         .buttonStyle(.plain)
@@ -323,7 +342,9 @@ struct ConnectDesignA: View {
             } else {
                 Text("Disconnect").font(ConnectDesign.Metrics.status).foregroundStyle(Color.muted).underline()
             }
-        case .failed: Text("Try again").font(ConnectDesign.Metrics.status.weight(.semibold)).foregroundStyle(Color.amberInk)
+        case .failed:
+            Text(ai.retry).font(ConnectDesign.Metrics.status.weight(.semibold)).foregroundStyle(Color.amberInk)
+                .lineLimit(1).minimumScaleFactor(0.8)
         case .disconnecting: ConnectDesign.Status(phase: .disconnecting, text: "Disconnecting\u{2026}")
         }
     }
@@ -337,7 +358,8 @@ struct ConnectDesignA: View {
 
 // MARK: B: which AI do you use?
 
-/// A row of small icons; picking one shows one big button that does it.
+/// A row of small icons; picking one shows one big amber button that does it. The button turns
+/// quiet while the other side works, and becomes the fix if it fails.
 struct ConnectDesignB: View {
     let look: ConnectDesign.Look
     typealias AI = ConnectDesign.AI
@@ -354,13 +376,13 @@ struct ConnectDesignB: View {
                         Text(ai.promise).font(ConnectDesign.Metrics.line).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
                         ConnectDesign.Primary(title: ai.connect, pressed: look.pressed)
                     case .waiting:
-                        Text(ai.waiting).font(ConnectDesign.Metrics.line).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
+                        Text(ai.waiting).font(ConnectDesign.Metrics.line).foregroundStyle(Color.ink).fixedSize(horizontal: false, vertical: true)
                         waitingBar(ai)
                     case .connected:
                         done(ai)
                     case .failed:
-                        ConnectDesign.Status(phase: .failed, text: ai.failed)
-                        ConnectDesign.Primary(title: "Try Again")
+                        ConnectDesign.Status(phase: .failed, text: ai.failed).fixedSize(horizontal: false, vertical: true)
+                        ConnectDesign.Primary(title: ai.retry)
                     case .disconnecting:
                         ConnectDesign.Status(phase: .disconnecting, text: "Disconnecting \(ai.title)\u{2026}")
                     }
@@ -377,7 +399,7 @@ struct ConnectDesignB: View {
     private func waitingBar(_ ai: AI) -> some View {
         HStack(spacing: 10) {
             ProgressView().controlSize(.small)
-            Text("Waiting for \(ai.title)\u{2026}").font(ConnectDesign.Metrics.name).foregroundStyle(Color.ink)
+            Text(ai.waitingShort).font(ConnectDesign.Metrics.name).foregroundStyle(Color.ink)
         }
         .frame(maxWidth: .infinity, minHeight: SignInView.Row.height + 6)
         .background(Color(Palette.field), in: .rect(cornerRadius: SignInView.Row.radius + 2, style: .continuous))
@@ -397,18 +419,19 @@ struct ConnectDesignB: View {
         }
         .padding(12)
         .background(Color(Palette.field), in: .rect(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color(Palette.fieldHairline), lineWidth: 1))
     }
 
     private func icon(_ ai: AI) -> some View {
         let picked = look.ai == ai
         let dim = look.ai != nil && !picked
+        let ring = RoundedRectangle(cornerRadius: (Self.mark + 8) * 0.3, style: .continuous)
         return VStack(spacing: 6) {
             ConnectDesign.Mark(ai: ai, size: Self.mark)
                 .padding(4)
-                .overlay(RoundedRectangle(cornerRadius: Self.mark * 0.36, style: .continuous)
-                    .strokeBorder(picked ? Color(Palette.amber) : .clear, lineWidth: 2))
+                .overlay(ring.strokeBorder(picked ? Color(Palette.amber) : .clear, lineWidth: 2))
                 .overlay(alignment: .topTrailing) {
-                    if look.connected.contains(ai) {
+                    if look.connected.contains(ai) || (picked && look.phase == .connected) {
                         Image(systemName: "checkmark.circle.fill").font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(.white, .green).offset(x: 3, y: -3)
                     }
@@ -433,7 +456,7 @@ struct ConnectDesignB: View {
 // MARK: C: what's already here
 
 /// Looks for AI apps on this device and offers the ones it found as one sentence and one button.
-/// Every other AI is one quiet link away.
+/// Every other AI is one quiet link away, as a plain list where each row starts its AI.
 struct ConnectDesignC: View {
     let look: ConnectDesign.Look
     typealias AI = ConnectDesign.AI
@@ -456,21 +479,26 @@ struct ConnectDesignC: View {
     #endif
 
     private var button: String {
-        #if os(macOS)
         found.count == 1 ? found[0].connect : found.count == 2 ? "Connect Both" : "Connect All \(found.count)"
+    }
+
+    private var promise: String {
+        if found.count == 1 { return found[0].promise }
+        #if os(macOS)
+        return "One click. Then each asks you to allow it."
         #else
-        "Send to My Mac"
+        return "One tap. Then each asks you to allow it."
         #endif
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             if look.picking || found.isEmpty {
-                ConnectDesignB(look: .init(alt: .b, place: look.place, ai: look.ai, phase: look.phase, connected: look.connected, pressed: look.pressed))
-                if !found.isEmpty { ConnectDesign.Quiet(title: "Back to what we found") }
+                list
+                if !found.isEmpty { ConnectDesign.Quiet(title: "Back to \(names)") }
             } else {
                 hero
-                if look.phase == .rest || look.phase == .failed { ConnectDesign.Quiet(title: "Use a different AI") }
+                if look.phase == .rest { ConnectDesign.Quiet(title: "Use a different AI") }
             }
         }
     }
@@ -485,44 +513,75 @@ struct ConnectDesignC: View {
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if look.phase == .rest {
-                #if os(macOS)
-                Text(found.allSatisfy(\.terminal) ? "Pinto Notes adds itself. Then choose Allow." : "One click each. Then choose Allow.")
-                    .font(ConnectDesign.Metrics.line).foregroundStyle(Color.muted)
-                #else
-                Text("Connecting it takes a computer, once. Your Mac does it in one click.")
-                    .font(ConnectDesign.Metrics.line).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
-                #endif
+                Text(promise).font(ConnectDesign.Metrics.line).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
                 ConnectDesign.Primary(title: button, pressed: look.pressed)
             } else {
-                rows
-                if look.phase == .failed { ConnectDesign.Primary(title: "Try Again") }
+                rows(found)
+                if look.phase == .connected { moving }
+                if look.phase == .failed, let ai = failing { ConnectDesign.Primary(title: ai.retry) }
             }
         }
     }
 
-    /// Each found AI ticks on its own.
-    private var rows: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(found.enumerated()), id: \.element) { i, ai in
-                if i > 0 { Divider().padding(.leading, 46) }
-                HStack(spacing: 10) {
-                    ConnectDesign.Mark(ai: ai, size: 30)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(ai.title).font(ConnectDesign.Metrics.name).foregroundStyle(Color.ink)
-                        ConnectDesign.Status(phase: phase(ai), text: text(ai))
-                    }
-                    Spacer(minLength: 0)
+    private var failing: AI? { found.first { phase($0) == .failed } ?? look.ai }
+
+    private var moving: some View {
+        Text("Moving on\u{2026}").font(ConnectDesign.Metrics.line).foregroundStyle(Color.muted)
+    }
+
+    /// Every AI as a row: pressing a row starts it, and the row shows how it is going.
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            rows(AI.allCases)
+            if let ai = look.ai {
+                switch look.phase {
+                case .rest: Text(ai.promise).font(ConnectDesign.Metrics.line).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
+                case .connected: moving
+                case .failed: ConnectDesign.Primary(title: ai.retry)
+                default: EmptyView()
                 }
-                .padding(.vertical, 9)
-                .padding(.horizontal, 12)
+            }
+        }
+    }
+
+    private func rows(_ ais: [AI]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(ais.enumerated()), id: \.element) { i, ai in
+                if i > 0 { Divider().padding(.leading, 52) }
+                row(ai)
             }
         }
         .background(Color(Palette.field), in: .rect(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.line, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color(Palette.fieldHairline), lineWidth: 1))
+    }
+
+    private func row(_ ai: AI) -> some View {
+        let p = phase(ai)
+        let lit = look.picking && look.ai == ai && (look.pressed || p == .waiting)
+        let dim = look.picking && look.ai != nil && look.ai != ai
+        return HStack(spacing: 12) {
+            ConnectDesign.Mark(ai: ai, size: Self.mark)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(ai.title).font(ConnectDesign.Metrics.name).foregroundStyle(Color.ink)
+                if p != .rest {
+                    ConnectDesign.Status(phase: p, text: text(ai)).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+            if p == .rest {
+                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.muted)
+            }
+        }
+        .padding(.vertical, Self.rowPad)
+        .padding(.horizontal, 12)
+        .background(lit ? Color.amberSoft : .clear)
+        .opacity(dim ? 0.45 : 1)
     }
 
     private func phase(_ ai: AI) -> ConnectDesign.Phase {
         if look.foundDone.contains(ai) { return .connected }
+        if look.connected.contains(ai) { return .connected }
+        if look.picking { return look.ai == ai ? look.phase : .rest }
         if look.ai == nil || look.ai == ai { return look.phase }
         return .waiting
     }
@@ -536,6 +595,12 @@ struct ConnectDesignC: View {
         case .rest: ""
         }
     }
+
+    #if os(macOS)
+    static let mark: CGFloat = 30, rowPad: CGFloat = 8
+    #else
+    static let mark: CGFloat = 34, rowPad: CGFloat = 10
+    #endif
 }
 
 // MARK: Where they sit
@@ -546,14 +611,10 @@ struct ConnectDesignScreen: View {
     @Environment(\.colorScheme) private var scheme
 
     @ViewBuilder var content: some View {
-        if look.ai == .chatgpt, look.phase == .waiting {
-            ChatGPTIntro(started: true)
-        } else {
-            switch look.alt {
-            case .a: ConnectDesignA(look: look)
-            case .b: ConnectDesignB(look: look)
-            case .c: ConnectDesignC(look: look)
-            }
+        switch look.alt {
+        case .a: ConnectDesignA(look: look)
+        case .b: ConnectDesignB(look: look)
+        case .c: ConnectDesignC(look: look)
         }
     }
 
@@ -565,12 +626,9 @@ struct ConnectDesignScreen: View {
         return rows
     }
 
-    /// The step's one amber button lives at the foot only in A (Continue once connected).
+    /// Only quiet ways at the foot: the step moves on by itself once the connection is seen.
     @ViewBuilder private var foot: some View {
         VStack(spacing: 8) {
-            if look.place == .flow, look.alt == .a, look.phase == .connected {
-                ConnectDesign.Primary(title: "Continue")
-            }
             HStack(spacing: 28) {
                 if look.place == .flow, look.phase != .connected { ConnectDesign.Quiet(title: ConnectDesign.skip) }
                 ConnectDesign.Quiet(title: ConnectDesign.trouble)
@@ -736,138 +794,6 @@ struct ConnectDesignScreen: View {
             .navigationBarTitleDisplayMode(.large)
         }
         #endif
-    }
-}
-
-// MARK: ChatGPT: the guided path
-
-/// ChatGPT has no listing yet (in review), so the person adds Pinto Notes in ChatGPT once. First a
-/// short promise with the one button; the steps then float next to ChatGPT (Mac) while it happens.
-struct ChatGPTIntro: View {
-    var started = false
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 12) {
-                ConnectDesign.Mark(ai: .chatgpt, size: 40)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Add Pinto Notes in ChatGPT").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.ink)
-                    Text("Once, about a minute. Needs ChatGPT Plus or higher.").font(ConnectDesign.Metrics.status).foregroundStyle(Color.muted)
-                }
-            }
-            #if os(macOS)
-            Text(started ? "The steps are next to ChatGPT. This finishes by itself when you choose Allow."
-                         : "We open ChatGPT and copy the link. The steps stay next to it, with pictures.")
-                .font(ConnectDesign.Metrics.line).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
-            if started {
-                HStack(spacing: 10) {
-                    ProgressView().controlSize(.small)
-                    Text("Waiting for ChatGPT\u{2026}").font(ConnectDesign.Metrics.name).foregroundStyle(Color.ink)
-                }
-            } else {
-                ConnectDesign.Primary(title: "Open ChatGPT")
-            }
-            ConnectDesign.Quiet(title: "I know how, just copy the link")
-            #else
-            Text("ChatGPT only lets you add it on a computer. Send yourself the link; it opens the same steps there.")
-                .font(ConnectDesign.Metrics.line).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true)
-            if started {
-                ConnectDesign.Status(phase: .waiting, text: "Waiting for ChatGPT on your computer\u{2026}")
-            } else {
-                ConnectDesign.Primary(title: "Send to My Computer")
-            }
-            #endif
-        }
-    }
-}
-
-/// One step of the ChatGPT path, with the picture of that screen in ChatGPT.
-struct ChatGPTStep: Identifiable {
-    let id: Int
-    let words: String
-    /// A real screenshot of ChatGPT (asset name), or nil: a marked placeholder until one is captured.
-    let shot: String?
-    let what: String
-    var copyLink = false
-
-    static let all: [ChatGPTStep] = [
-        .init(id: 1, words: "In ChatGPT, choose + next to Plugins, then Add custom MCP server.", shot: nil, what: "chatgpt.com/plugins, the + menu"),
-        .init(id: 2, words: "Name it Pinto Notes and paste the link. We copied it for you.", shot: nil, what: "the name and URL fields", copyLink: true),
-        .init(id: 3, words: "Choose I understand and want to continue, then Create.", shot: nil, what: "the risk notice and Create"),
-        .init(id: 4, words: "ChatGPT opens Pinto Notes. Choose Allow.", shot: "consent", what: "Pinto Notes asks to allow ChatGPT"),
-    ]
-}
-
-/// Mac: the small window that floats over the browser (where ConnectPanel sits today), one step at
-/// a time with its picture. It finishes by itself.
-struct ChatGPTFloatingGuide: View {
-    var step: Int = 1
-    var connected = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                ConnectDesign.Mark(ai: .chatgpt, size: 22)
-                Text("Add Pinto Notes in ChatGPT").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.ink)
-                Spacer()
-                Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Color.muted)
-            }
-            if connected {
-                VStack(spacing: 10) {
-                    Image(systemName: "checkmark.circle.fill").font(.system(size: 40)).foregroundStyle(.white, .green)
-                    Text("ChatGPT is connected").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.ink)
-                    Text("This closes by itself.").font(.system(size: 12)).foregroundStyle(Color.muted)
-                }
-                .frame(maxWidth: .infinity, minHeight: 260)
-            } else {
-                let s = ChatGPTStep.all[step - 1]
-                shot(s)
-                Text(s.words).font(.system(size: 13)).foregroundStyle(Color.ink).fixedSize(horizontal: false, vertical: true)
-                if s.copyLink {
-                    HStack(spacing: 6) {
-                        Image(systemName: "checkmark").foregroundStyle(.green)
-                        Text("Link copied").foregroundStyle(Color.muted)
-                        Text("Copy again").underline().foregroundStyle(Color.muted)
-                    }
-                    .font(.system(size: 12))
-                }
-                HStack {
-                    HStack(spacing: 5) {
-                        ForEach(1...4, id: \.self) { i in Circle().fill(i == step ? Color(Palette.amber) : Color.line).frame(width: 6, height: 6) }
-                    }
-                    Spacer()
-                    if step > 1 { Text("Back").font(.system(size: 12, weight: .medium)).foregroundStyle(Color.muted) }
-                    Text(step < 4 ? "Next" : "Waiting\u{2026}").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.muted).padding(.leading, 10)
-                }
-            }
-        }
-        .padding(16)
-        .frame(width: 340)
-        .background(Color(Palette.sheetGround))
-    }
-
-    @ViewBuilder private func shot(_ s: ChatGPTStep) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
-        if s.shot == "consent" {
-            // Our own sheet, drawn small: the real one is in ConnectAI.swift.
-            VStack(spacing: 8) {
-                HStack(spacing: 10) { AITile(ai: "ChatGPT", size: 30); Image(systemName: "arrow.left.arrow.right").foregroundStyle(Color.muted); AppMark(size: 30) }
-                Text("Allow ChatGPT to use your notes?").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.ink)
-                Text("Allow").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)
-                    .frame(width: 120, height: 24).background(Color(Palette.amberButton), in: .rect(cornerRadius: 6))
-            }
-            .frame(maxWidth: .infinity, minHeight: 170)
-            .background(Color(Palette.field), in: shape)
-            .overlay(shape.strokeBorder(Color.line))
-        } else {
-            VStack(spacing: 6) {
-                Image(systemName: "photo").font(.system(size: 22)).foregroundStyle(Color.muted)
-                Text("PLACEHOLDER: real ChatGPT screenshot").font(.system(size: 10, weight: .bold)).foregroundStyle(Color.amberInk)
-                Text(s.what).font(.system(size: 11)).foregroundStyle(Color.muted)
-            }
-            .frame(maxWidth: .infinity, minHeight: 170)
-            .background(Color(Palette.field), in: shape)
-            .overlay(shape.strokeBorder(Color.amberInk.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-        }
     }
 }
 
