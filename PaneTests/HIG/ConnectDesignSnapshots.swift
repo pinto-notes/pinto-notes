@@ -224,14 +224,20 @@ import UIKit
     }
 
     #if os(macOS)
-    static let foundMac: [AI] = [.claude, .claudeCode]
+    static let foundMac: [AI] = [.claude, .codex]
     /// (name, view). Names: v3-<frame>; the storyboard script labels them.
     static var frames: [(String, AnyView)] {
         let none: [AI] = []
         var out: [(String, AnyView)] = [
             ("main-found", AnyView(ConnectV3Screen(found: foundMac))),
             ("main-none", AnyView(ConnectV3Screen(found: none))),
-            ("main-found-all", AnyView(ConnectV3Screen(found: [.chatgpt, .claude, .claudeCode, .codex]))),
+            ("main-found-all", AnyView(ConnectV3Screen(found: [.chatgpt, .claude, .codex]))),
+            ("main-one-connected", AnyView(ConnectV3Screen(found: foundMac, connected: [.claude]))),
+            ("main-two-connected", AnyView(ConnectV3Screen(found: foundMac, connected: [.claude, .chatgpt]))),
+            ("main-second-waiting", AnyView(ConnectV3Screen(found: foundMac, ai: .chatgpt, phase: .waiting, connected: [.claude]))),
+            ("sheet-none", AnyView(ConnectV3Sheet(found: foundMac).frame(maxWidth: .infinity, maxHeight: .infinity).background(Backdrop()))),
+            ("sheet-one-connected", AnyView(ConnectV3Sheet(found: foundMac, connected: [.claude]).frame(maxWidth: .infinity, maxHeight: .infinity).background(Backdrop()))),
+            ("sheet-two-connected", AnyView(ConnectV3Sheet(found: foundMac, connected: [.claude, .chatgpt]).frame(maxWidth: .infinity, maxHeight: .infinity).background(Backdrop()))),
         ]
         // ChatGPT, not on this Mac (used in the browser).
         out += [
@@ -259,8 +265,8 @@ import UIKit
             ("claude-7-theirs", AnyView(JourneyBrowser(address: "claude.ai/settings/connectors", tab: "Claude") { JourneyPages.connected("Claude") })),
         ]
         // Claude Code and Codex: Pinto Notes adds itself; the AI opens our page for the Allow.
-        for ai in [AI.claudeCode, .codex] {
-            let found: [AI] = ai == .codex ? [.claude, .claudeCode, .codex] : foundMac
+        for ai in [AI.codex] {
+            let found: [AI] = foundMac
             out += [
                 ("\(ai.rawValue)-1-press", AnyView(ConnectV3Screen(found: found, ai: ai, pressed: true))),
                 ("\(ai.rawValue)-2-waiting", AnyView(ConnectV3Screen(found: found, ai: ai, phase: .waiting))),
@@ -325,6 +331,10 @@ import UIKit
         var out: [(String, AnyView)] = [
             ("main-found", AnyView(ConnectV3Screen(found: foundPhone))),
             ("main-none", AnyView(ConnectV3Screen(found: none))),
+            ("main-one-connected", AnyView(ConnectV3Screen(found: foundPhone, connected: [.chatgpt]))),
+            ("main-two-connected", AnyView(ConnectV3Screen(found: foundPhone, connected: [.chatgpt, .claude]))),
+            ("sheet-one-connected", AnyView(ConnectV3Sheet(found: foundPhone, connected: [.chatgpt]))),
+            ("sheet-two-connected", AnyView(ConnectV3Sheet(found: foundPhone, connected: [.chatgpt, .claude]))),
             ("chatgpt-1-press", AnyView(ConnectV3Screen(found: foundPhone, ai: .chatgpt, pressed: true))),
             ("chatgpt-2-waiting", AnyView(ConnectV3Screen(found: foundPhone, ai: .chatgpt, phase: .waiting))),
             ("chatgpt-7-connected", AnyView(ConnectV3Screen(found: foundPhone, ai: .chatgpt, phase: .connected))),
@@ -338,7 +348,7 @@ import UIKit
             ("claude-7-theirs", AnyView(JourneyBrowser(address: "Claude app: Connectors") { JourneyPages.connected("Claude") })),
             ("claude-8-failed", AnyView(ConnectV3Screen(found: foundPhone, ai: .claude, phase: .failed))),
         ]
-        for ai in [AI.claudeCode, .codex, .other] {
+        for ai in [AI.codex, .other] {
             out += [
                 ("\(ai.rawValue)-1-press", AnyView(ConnectV3Screen(found: foundPhone, ai: ai, pressed: true))),
                 ("\(ai.rawValue)-2-waiting", AnyView(ConnectV3Screen(found: foundPhone, ai: ai, phase: .waiting))),

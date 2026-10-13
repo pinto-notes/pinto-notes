@@ -952,16 +952,21 @@ struct ConnectDesignLab: View {
 enum ConnectV3 {
     typealias AI = ConnectDesign.AI
 
-    /// What each AI is, in a few plain words.
+    /// What each AI is for, in a few plain words. Claude Code has no choice of its own: a Claude
+    /// connector reaches it too (code.claude.com/docs/en/mcp). Codex does: a custom app added in
+    /// ChatGPT doesn't reach Codex, which keeps its own list (learn.chatgpt.com/docs/extend/mcp).
     static func line(_ ai: AI) -> String {
         switch ai {
-        case .chatgpt: "The ChatGPT app and website"
-        case .claude: "The Claude app and website"
-        case .claudeCode: "Anthropic\u{2019}s coding agent, in Terminal"
-        case .codex: "OpenAI\u{2019}s coding agent, in Terminal or your editor"
+        case .chatgpt: "Chat with ChatGPT"
+        case .claude: "Chat with Claude, and Claude Code"
+        case .claudeCode: "Claude for coding"
+        case .codex: "ChatGPT for coding"
         case .other: "Any other app that can add a connector"
         }
     }
+
+    /// The choices offered, in order.
+    static let all: [AI] = [.chatgpt, .claude, .codex, .other]
 
     /// When nothing is found: the two most people use.
     static let popular: [AI] = [.chatgpt, .claude]
@@ -1004,7 +1009,7 @@ enum ConnectV3 {
             (.claude, ["com.anthropic.claudefordesktop"]),
             (.codex, ["com.openai.codex"]),
         ]
-        static let commands: [(AI, String)] = [(.claudeCode, "claude"), (.codex, "codex")]
+        static let commands: [(AI, String)] = [(.claude, "claude"), (.codex, "codex")]
 
         /// Where installers put these commands; an app started from the Dock has a short PATH, so
         /// the usual places are looked at too.
@@ -1024,7 +1029,7 @@ enum ConnectV3 {
             for (ai, name) in commands where dirs.contains(where: { FileManager.default.isExecutableFile(atPath: "\($0)/\(name)") }) {
                 out.insert(ai)
             }
-            return AI.allCases.filter(out.contains)
+            return ConnectV3.all.filter(out.contains)
         }
         #else
         static let schemes: [(AI, String)] = [(.chatgpt, "chatgpt://"), (.claude, "claude://")]
@@ -1044,19 +1049,22 @@ struct ConnectV3Choices: View {
     var ai: AI? = nil
     var phase: ConnectDesign.Phase = .rest
     var pressed = false
+    /// Connected already (in this step or before): each row says so, and stays where it is.
+    var connected: [AI] = []
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var top: [AI] { found.isEmpty ? ConnectV3.popular : found }
-    private var rest: [AI] { AI.allCases.filter { !top.contains($0) } }
+    private var rest: [AI] { ConnectV3.all.filter { !top.contains($0) } }
+    /// Something is connected: the screen's own button (Continue, Done) is the orange one, so a
+    /// fix after a failure is quiet.
+    private var anyConnected: Bool { !connected.isEmpty }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if !found.isEmpty { header(ConnectV3.here) }
             VStack(spacing: Big.gap) { ForEach(top) { big($0) } }
             // The fix sits under the group that holds the AI that failed.
-            if let ai, phase == .failed, top.contains(ai) {
-                ConnectDesign.Primary(title: ai.retry).padding(.top, 4)
-            }
+            if let ai, phase == .failed, top.contains(ai) { fix(ai) }
             header(ConnectV3.others).padding(.top, 14)
             let shape = RoundedRectangle(cornerRadius: Big.radius, style: .continuous)
             VStack(spacing: 0) {
@@ -1068,9 +1076,15 @@ struct ConnectV3Choices: View {
             .background(Color(Palette.field))
             .clipShape(shape)
             .overlay(shape.strokeBorder(Color(Palette.fieldHairline), lineWidth: 1))
-            if let ai, phase == .failed, rest.contains(ai) {
-                ConnectDesign.Primary(title: ai.retry).padding(.top, 4)
-            }
+            if let ai, phase == .failed, rest.contains(ai) { fix(ai) }
+        }
+    }
+
+    @ViewBuilder private func fix(_ ai: AI) -> some View {
+        if anyConnected {
+            Button(ai.retry) {}.buttonStyle(.plain).font(Small.title).foregroundStyle(Color.amberInk).padding(.top, 2)
+        } else {
+            ConnectDesign.Primary(title: ai.retry).padding(.top, 4)
         }
     }
 
@@ -1078,14 +1092,15 @@ struct ConnectV3Choices: View {
         Text(text).font(.footnote.weight(.medium)).foregroundStyle(Color.muted)
     }
 
-    private func state(_ a: AI) -> ConnectDesign.Phase { ai == a ? phase : .rest }
+    private func state(_ a: AI) -> ConnectDesign.Phase { ai == a ? phase : connected.contains(a) ? .connected : .rest }
     private func lit(_ a: AI) -> Bool { ai == a && (pressed || phase == .waiting) }
-    private func dim(_ a: AI) -> Bool { ai != nil && ai != a && (phase == .waiting || phase == .connected) }
+    /// Nothing dims: every other AI stays there to press, during a wait and after a connection.
+    private func dim(_ a: AI) -> Bool { false }
 
     private func detail(_ a: AI) -> String {
         switch state(a) {
         case .waiting: ConnectV3.waiting(a)
-        case .connected: "Connected. Moving on\u{2026}"
+        case .connected: "Connected"
         case .failed: ConnectV3.failed(a)
         default: ConnectV3.line(a)
         }
@@ -1189,17 +1204,76 @@ struct ConnectV3Screen: View {
     var ai: AI? = nil
     var phase: ConnectDesign.Phase = .rest
     var pressed = false
+    /// Connected before the one in progress.
+    var connected: [AI] = []
+
+    private var done: [AI] { connected + (phase == .connected ? [ai].compactMap { $0 } : []) }
 
     var body: some View {
-        ConnectV3Frame(skip: phase != .connected) {
-            ConnectV3Choices(found: found, ai: ai, phase: phase, pressed: pressed)
+        ConnectV3Frame(next: done.isEmpty ? nil : "Continue") {
+            ConnectV3Choices(found: found, ai: phase == .connected ? nil : ai, phase: phase == .connected ? .rest : phase,
+                             pressed: pressed, connected: done)
         }
+    }
+}
+
+/// The later "Connect an AI" sheet (sidebar card, Settings): the same choices; Done once something
+/// is connected, which closes it.
+struct ConnectV3Sheet: View {
+    typealias AI = ConnectDesign.AI
+    var found: [AI]
+    var connected: [AI] = []
+
+    var body: some View {
+        #if os(macOS)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Connect an AI").font(ConnectDesign.Metrics.sheetTitle).tracking(-0.3).foregroundStyle(Color.ink)
+                Spacer()
+                if connected.isEmpty {
+                    Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.muted)
+                        .frame(width: 26, height: 26).background(.fill.tertiary, in: .circle)
+                }
+            }
+            Text(ConnectDesign.line).font(.system(size: 13)).foregroundStyle(Color.muted).padding(.top, 6).padding(.bottom, 16)
+            ConnectV3Choices(found: found, connected: connected)
+            VStack(spacing: 6) {
+                if !connected.isEmpty { ConnectDesign.Primary(title: "Done") }
+                ConnectDesign.Quiet(title: ConnectDesign.trouble)
+            }
+            .padding(.top, 16)
+        }
+        .padding(28)
+        .frame(width: 480)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(Color(Palette.sheetGround))
+        #else
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(ConnectDesign.line).foregroundStyle(Color.muted)
+                    ConnectV3Choices(found: found, connected: connected)
+                    ConnectDesign.Quiet(title: ConnectDesign.trouble).frame(maxWidth: .infinity)
+                }
+                .padding(20)
+            }
+            .safeAreaInset(edge: .bottom) {
+                if !connected.isEmpty { ConnectDesign.Primary(title: "Done").padding(.horizontal, 20).padding(.bottom, 8) }
+            }
+            .background(Color(Palette.sheetGround))
+            .navigationTitle("Connect an AI")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { if connected.isEmpty { ToolbarItem(placement: .cancellationAction) { Button("Close") {}.foregroundStyle(Color.muted) } } }
+        }
+        #endif
     }
 }
 
 /// The step's frame: Back and progress, the title and why, the content, and the quiet foot.
 struct ConnectV3Frame<Content: View>: View {
-    var skip = true
+    /// The one orange button at the foot once something is connected (Continue); before that only
+    /// Skip for now.
+    var next: String? = nil
     @ViewBuilder let content: Content
 
     private var heading: some View {
@@ -1211,9 +1285,12 @@ struct ConnectV3Frame<Content: View>: View {
     }
 
     private var foot: some View {
-        HStack(spacing: 28) {
-            if skip { ConnectDesign.Quiet(title: ConnectDesign.skip) }
-            ConnectDesign.Quiet(title: ConnectDesign.trouble)
+        VStack(spacing: 6) {
+            if let next { ConnectDesign.Primary(title: next) }
+            HStack(spacing: 28) {
+                if next == nil { ConnectDesign.Quiet(title: ConnectDesign.skip) }
+                ConnectDesign.Quiet(title: ConnectDesign.trouble)
+            }
         }
         .frame(maxWidth: .infinity)
     }
