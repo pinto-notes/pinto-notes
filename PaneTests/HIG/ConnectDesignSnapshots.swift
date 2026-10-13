@@ -1,3 +1,4 @@
+import Supabase
 import SwiftData
 import SwiftUI
 import Testing
@@ -186,6 +187,191 @@ import UIKit
         for (name, view) in Self.shared {
             let page = ScrollView { view }.background(Color(Palette.sheetGround)).tint(Color(PColor.paneAccent))
             try await Self.draw(page, name: "iphone-shared-\(name)-dark", dark: true, in: dir)
+        }
+    }
+    #endif
+}
+
+/// v3: the one design. The main screen (found something, found nothing) and each AI's journey
+/// frame by frame, our side rendered and the other side drawn. Offscreen, AMBER_HIG_SHOTS only.
+/// CONNECT_V3_LOOKS picks the looks, e.g. "light-default,dark-default,light-largest" (default: all four).
+@MainActor @Suite(.serialized) struct ConnectV3Snapshots {
+    typealias AI = ConnectDesign.AI
+    static var dir: URL? { ProcessInfo.processInfo.environment["AMBER_HIG_SHOTS"].map { URL(fileURLWithPath: $0).appending(path: "v3") } }
+    static let client = SupabaseClient(supabaseURL: URL(string: "http://127.0.0.1:9")!, supabaseKey: "test")
+
+    static var looks: [(dark: Bool, largest: Bool)] {
+        let want = ProcessInfo.processInfo.environment["CONNECT_V3_LOOKS"] ?? "light-default,dark-default,light-largest,dark-largest"
+        return want.split(separator: ",").map { ($0.hasPrefix("dark"), $0.hasSuffix("largest")) }
+    }
+
+    static func ask(_ ai: AI) -> ConnectRequest {
+        switch ai {
+        case .chatgpt: ConnectRequest(id: UUID(), client_name: "ChatGPT", redirect_host: "chatgpt.com",
+                                      redirect_uri: "https://chatgpt.com/connector_platform_oauth_redirect", loopback: false, wants_write: true)
+        case .claude: ConnectRequest(id: UUID(), client_name: "Claude", redirect_host: "claude.ai",
+                                     redirect_uri: "https://claude.ai/api/mcp/auth_callback", loopback: false, wants_write: true)
+        case .other: ConnectRequest(id: UUID(), client_name: "notebot.example", redirect_host: "notebot.example",
+                                    redirect_uri: "https://notebot.example/callback", claimed_name: "Notebot", loopback: false, wants_write: true)
+        default: ConnectRequest(id: UUID(), client_name: ai.title, redirect_host: "127.0.0.1",
+                                redirect_uri: "http://127.0.0.1:33418/callback", claimed_name: ai == .codex ? "codex" : "claude-code",
+                                loopback: true, wants_write: true)
+        }
+    }
+
+    static func allow(_ ai: AI) -> some View {
+        ConsentSheet(client: client, requestID: UUID(), initial: .asking(ask(ai)), finish: { _ in })
+    }
+
+    #if os(macOS)
+    static let foundMac: [AI] = [.claude, .claudeCode]
+    /// (name, view). Names: v3-<frame>; the storyboard script labels them.
+    static var frames: [(String, AnyView)] {
+        let none: [AI] = []
+        var out: [(String, AnyView)] = [
+            ("main-found", AnyView(ConnectV3Screen(found: foundMac))),
+            ("main-none", AnyView(ConnectV3Screen(found: none))),
+            ("main-found-all", AnyView(ConnectV3Screen(found: [.chatgpt, .claude, .claudeCode, .codex]))),
+        ]
+        // ChatGPT, not on this Mac (used in the browser).
+        out += [
+            ("chatgpt-1-press", AnyView(ConnectV3Screen(found: none, ai: .chatgpt, pressed: true))),
+            ("chatgpt-2-waiting", AnyView(ConnectV3Screen(found: none, ai: .chatgpt, phase: .waiting))),
+            ("chatgpt-3-add", AnyView(JourneyBrowser(address: "chatgpt.com/apps", tab: "ChatGPT") { JourneyPages.chatgptAdd })),
+            ("chatgpt-4-form", AnyView(JourneyBrowser(address: "chatgpt.com/apps", tab: "ChatGPT") { JourneyPages.chatgptForm })),
+            ("chatgpt-5-ourpage", AnyView(JourneyBrowser(address: "pintonotes.com/connect", tab: "Pinto Notes") {
+                ZStack(alignment: .top) { JourneyPages.ourPage(for: "ChatGPT"); JourneyPages.openAppAsk.padding(.top, 16) }
+            })),
+            ("chatgpt-6-allow", AnyView(JourneyOverApp { allow(.chatgpt).frame(width: 420) })),
+            ("chatgpt-7-connected", AnyView(ConnectV3Screen(found: none, ai: .chatgpt, phase: .connected))),
+            ("chatgpt-8-theirs", AnyView(JourneyBrowser(address: "chatgpt.com", tab: "ChatGPT") { JourneyPages.connected("ChatGPT") })),
+        ]
+        // Claude, on this Mac.
+        out += [
+            ("claude-1-press", AnyView(ConnectV3Screen(found: foundMac, ai: .claude, pressed: true))),
+            ("claude-2-waiting", AnyView(ConnectV3Screen(found: foundMac, ai: .claude, phase: .waiting))),
+            ("claude-3-listing", AnyView(JourneyBrowser(address: "claude.ai/directory/pinto-notes", tab: "Claude") { JourneyPages.claudeListing })),
+            ("claude-4-ourpage", AnyView(JourneyBrowser(address: "pintonotes.com/connect", tab: "Pinto Notes") {
+                ZStack(alignment: .top) { JourneyPages.ourPage(for: "Claude"); JourneyPages.openAppAsk.padding(.top, 16) }
+            })),
+            ("claude-5-allow", AnyView(JourneyOverApp { allow(.claude).frame(width: 420) })),
+            ("claude-6-connected", AnyView(ConnectV3Screen(found: foundMac, ai: .claude, phase: .connected))),
+            ("claude-7-theirs", AnyView(JourneyBrowser(address: "claude.ai/settings/connectors", tab: "Claude") { JourneyPages.connected("Claude") })),
+        ]
+        // Claude Code and Codex: Pinto Notes adds itself; the AI opens our page for the Allow.
+        for ai in [AI.claudeCode, .codex] {
+            let found: [AI] = ai == .codex ? [.claude, .claudeCode, .codex] : foundMac
+            out += [
+                ("\(ai.rawValue)-1-press", AnyView(ConnectV3Screen(found: found, ai: ai, pressed: true))),
+                ("\(ai.rawValue)-2-waiting", AnyView(ConnectV3Screen(found: found, ai: ai, phase: .waiting))),
+                ("\(ai.rawValue)-3-ourpage", AnyView(JourneyBrowser(address: "pintonotes.com/connect", tab: "Pinto Notes") {
+                    ZStack(alignment: .top) { JourneyPages.ourPage(for: ai.title); JourneyPages.openAppAsk.padding(.top, 16) }
+                })),
+                ("\(ai.rawValue)-4-allow", AnyView(JourneyOverApp { allow(ai).frame(width: 420) })),
+                ("\(ai.rawValue)-5-connected", AnyView(ConnectV3Screen(found: found, ai: ai, phase: .connected))),
+                ("\(ai.rawValue)-6-failed", AnyView(ConnectV3Screen(found: found, ai: ai, phase: .failed))),
+            ]
+        }
+        // Another AI: the link.
+        out += [
+            ("other-1-press", AnyView(ConnectV3Screen(found: foundMac, ai: .other, pressed: true))),
+            ("other-2-waiting", AnyView(ConnectV3Screen(found: foundMac, ai: .other, phase: .waiting))),
+            ("other-3-ourpage", AnyView(JourneyBrowser(address: "pintonotes.com/connect", tab: "Pinto Notes") {
+                ZStack(alignment: .top) { JourneyPages.ourPage(for: "your AI"); JourneyPages.openAppAsk.padding(.top, 16) }
+            })),
+            ("other-4-allow", AnyView(JourneyOverApp { allow(.other).frame(width: 420) })),
+            ("other-5-connected", AnyView(ConnectV3Screen(found: foundMac, ai: .other, phase: .connected))),
+            ("chatgpt-9-failed", AnyView(ConnectV3Screen(found: none, ai: .chatgpt, phase: .failed))),
+            ("claude-8-failed", AnyView(ConnectV3Screen(found: foundMac, ai: .claude, phase: .failed))),
+        ]
+        return out
+    }
+
+    @Test func mac() async throws {
+        guard let dir = Self.dir else { return }
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for look in Self.looks {
+            let tag = "\(look.dark ? "dark" : "light")-\(look.largest ? "largest" : "default")"
+            for (name, view) in Self.frames {
+                // The Mac has no text size setting in the app; "largest" is drawn the same.
+                if look.largest { continue }
+                let screen = view.tint(Color(PColor.paneAccent)).environment(\.locale, Locale(identifier: "en_US"))
+                    .containerBackground(for: .window) { Backdrop() }
+                let window = NSWindow(contentRect: CGRect(x: -20000, y: -20000, width: WelcomeFlow.size.width, height: WelcomeFlow.size.height),
+                                      styleMask: [.borderless], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                window.appearance = NSAppearance(named: look.dark ? .darkAqua : .aqua)
+                let host = NSHostingView(rootView: AnyView(screen.ignoresSafeArea()))
+                host.appearance = window.appearance
+                host.frame = CGRect(origin: .zero, size: WelcomeFlow.size)
+                window.contentView = host
+                try? await Task.sleep(for: .seconds(name.hasSuffix("allow") ? 1.8 : 0.9))
+                host.layoutSubtreeIfNeeded()
+                let rep = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds, to: rep)
+                window.close()
+                try #require(rep.representation(using: .png, properties: [:])).write(to: dir.appending(path: "mac-v3-\(name)-\(tag).png"))
+            }
+        }
+    }
+    #endif
+
+    #if os(iOS)
+    static let foundPhone: [AI] = [.chatgpt, .claude]
+    static var frames: [(String, AnyView)] {
+        let none: [AI] = []
+        var out: [(String, AnyView)] = [
+            ("main-found", AnyView(ConnectV3Screen(found: foundPhone))),
+            ("main-none", AnyView(ConnectV3Screen(found: none))),
+            ("chatgpt-1-press", AnyView(ConnectV3Screen(found: foundPhone, ai: .chatgpt, pressed: true))),
+            ("chatgpt-2-waiting", AnyView(ConnectV3Screen(found: foundPhone, ai: .chatgpt, phase: .waiting))),
+            ("chatgpt-7-connected", AnyView(ConnectV3Screen(found: foundPhone, ai: .chatgpt, phase: .connected))),
+            ("chatgpt-9-failed", AnyView(ConnectV3Screen(found: foundPhone, ai: .chatgpt, phase: .failed))),
+            ("claude-1-press", AnyView(ConnectV3Screen(found: foundPhone, ai: .claude, pressed: true))),
+            ("claude-2-waiting", AnyView(ConnectV3Screen(found: foundPhone, ai: .claude, phase: .waiting))),
+            ("claude-3-listing", AnyView(JourneyBrowser(address: "Claude app: Connectors") { JourneyPages.claudeListing.scaleEffect(0.8) })),
+            ("claude-4-ourpage", AnyView(JourneyBrowser(address: "pintonotes.com/connect") { JourneyPages.ourPage(for: "Claude", iphone: true) })),
+            ("claude-5-allow", AnyView(Color.black.opacity(0.25).ignoresSafeArea().sheet(isPresented: .constant(true)) { allow(.claude) })),
+            ("claude-6-connected", AnyView(ConnectV3Screen(found: foundPhone, ai: .claude, phase: .connected))),
+            ("claude-7-theirs", AnyView(JourneyBrowser(address: "Claude app: Connectors") { JourneyPages.connected("Claude") })),
+            ("claude-8-failed", AnyView(ConnectV3Screen(found: foundPhone, ai: .claude, phase: .failed))),
+        ]
+        for ai in [AI.claudeCode, .codex, .other] {
+            out += [
+                ("\(ai.rawValue)-1-press", AnyView(ConnectV3Screen(found: foundPhone, ai: ai, pressed: true))),
+                ("\(ai.rawValue)-2-waiting", AnyView(ConnectV3Screen(found: foundPhone, ai: ai, phase: .waiting))),
+                ("\(ai.rawValue)-5-connected", AnyView(ConnectV3Screen(found: foundPhone, ai: ai, phase: .connected))),
+                ("\(ai.rawValue)-6-failed", AnyView(ConnectV3Screen(found: foundPhone, ai: ai, phase: .failed))),
+            ]
+        }
+        return out
+    }
+
+    @Test func iPhone() async throws {
+        guard let dir = Self.dir else { return }
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        for look in Self.looks {
+            let tag = "\(look.dark ? "dark" : "light")-\(look.largest ? "largest" : "default")"
+            for (name, view) in Self.frames {
+                let size = CGSize(width: 393, height: look.largest ? 1700 : 852)
+                let window = UIWindow(windowScene: scene)
+                window.frame = CGRect(origin: .zero, size: size)
+                window.overrideUserInterfaceStyle = look.dark ? .dark : .light
+                window.rootViewController = UIHostingController(rootView: view
+                    .dynamicTypeSize(look.largest ? .accessibility5 : .large)
+                    .tint(Color(PColor.paneAccent)).environment(\.locale, Locale(identifier: "en_US")))
+                window.isHidden = false
+                try? await Task.sleep(for: .seconds(name.hasSuffix("allow") ? 1.8 : 0.8))
+                let format = UIGraphicsImageRendererFormat()
+                format.scale = 3
+                let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                    window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+                }
+                window.rootViewController?.dismiss(animated: false)
+                window.isHidden = true
+                try #require(image.pngData()).write(to: dir.appending(path: "iphone-v3-\(name)-\(tag).png"))
+            }
         }
     }
     #endif

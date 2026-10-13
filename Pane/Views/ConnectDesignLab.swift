@@ -943,3 +943,520 @@ struct ConnectDesignLab: View {
         }
     }
 }
+
+// MARK: - v3: what's on this device first, every AI said plainly
+
+/// One design (the owner's pick after A/B/C): the AIs found on this device as large choices, the
+/// rest as a quiet list under them, the way Bring your notes lists "From another app". Each AI
+/// carries one plain line saying what it is, so someone who doesn't code sees at once which is theirs.
+enum ConnectV3 {
+    typealias AI = ConnectDesign.AI
+
+    /// What each AI is, in a few plain words.
+    static func line(_ ai: AI) -> String {
+        switch ai {
+        case .chatgpt: "The ChatGPT app and website"
+        case .claude: "The Claude app and website"
+        case .claudeCode: "Anthropic\u{2019}s coding agent, in Terminal"
+        case .codex: "OpenAI\u{2019}s coding agent, in Terminal or your editor"
+        case .other: "Any other app that can add a connector"
+        }
+    }
+
+    /// When nothing is found: the two most people use.
+    static let popular: [AI] = [.chatgpt, .claude]
+
+    #if os(macOS)
+    static let here = "On this Mac"
+    #else
+    static let here = "On this iPhone"
+    #endif
+    static let others = "Other AIs"
+
+    /// While it happens: where the person finishes, in a few words.
+    static func waiting(_ ai: AI) -> String {
+        #if os(macOS)
+        switch ai {
+        case .chatgpt: "Finish on chatgpt.com. The link is copied."
+        case .claude: "Finish in Claude: choose Connect."
+        case .claudeCode, .codex: "Adding it to \(ai.title)\u{2026}"
+        case .other: "Link copied. Paste it in your AI app."
+        }
+        #else
+        switch ai {
+        case .claude: "Finish in the Claude app: choose Connect."
+        case .other: "Link copied. Paste it in your AI app."
+        default: "Sent to your Mac. Finish there."
+        }
+        #endif
+    }
+
+    static func failed(_ ai: AI) -> String { ai.failed }
+
+    /// Finding the AIs without asking anything of the person: no dialog, no permission.
+    /// Mac: Launch Services knows installed apps by bundle id (NSWorkspace), and the command-line
+    /// AIs are files in the usual install places. iPhone: canOpenURL for schemes declared in
+    /// LSApplicationQueriesSchemes, which shows nothing either.
+    enum Detect {
+        #if os(macOS)
+        static let apps: [(AI, [String])] = [
+            (.chatgpt, ["com.openai.chat"]),
+            (.claude, ["com.anthropic.claudefordesktop"]),
+            (.codex, ["com.openai.codex"]),
+        ]
+        static let commands: [(AI, String)] = [(.claudeCode, "claude"), (.codex, "codex")]
+
+        /// Where installers put these commands; an app started from the Dock has a short PATH, so
+        /// the usual places are looked at too.
+        static func places() -> [String] {
+            let home = FileManager.default.homeDirectoryForCurrentUser.path
+            let path = (ProcessInfo.processInfo.environment["PATH"] ?? "").split(separator: ":").map(String.init)
+            return path + ["/opt/homebrew/bin", "/usr/local/bin", "\(home)/.local/bin", "\(home)/.claude/local",
+                           "\(home)/.npm-global/bin", "\(home)/.bun/bin", "\(home)/.volta/bin"]
+        }
+
+        static func installed() -> [AI] {
+            var out: Set<AI> = []
+            for (ai, ids) in apps where ids.contains(where: { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil }) {
+                out.insert(ai)
+            }
+            let dirs = places()
+            for (ai, name) in commands where dirs.contains(where: { FileManager.default.isExecutableFile(atPath: "\($0)/\(name)") }) {
+                out.insert(ai)
+            }
+            return AI.allCases.filter(out.contains)
+        }
+        #else
+        static let schemes: [(AI, String)] = [(.chatgpt, "chatgpt://"), (.claude, "claude://")]
+
+        static func installed() -> [AI] {
+            schemes.filter { UIApplication.shared.canOpenURL(URL(string: $0.1)!) }.map(\.0)
+        }
+        #endif
+    }
+}
+
+/// The v3 choices: found first and large, the rest small and quiet. Every state is an input.
+struct ConnectV3Choices: View {
+    typealias AI = ConnectDesign.AI
+    /// Found on this device.
+    var found: [AI]
+    var ai: AI? = nil
+    var phase: ConnectDesign.Phase = .rest
+    var pressed = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var top: [AI] { found.isEmpty ? ConnectV3.popular : found }
+    private var rest: [AI] { AI.allCases.filter { !top.contains($0) } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !found.isEmpty { header(ConnectV3.here) }
+            VStack(spacing: Big.gap) { ForEach(top) { big($0) } }
+            if let ai, phase == .failed {
+                ConnectDesign.Primary(title: ai.retry).padding(.top, 4)
+            }
+            header(ConnectV3.others).padding(.top, 14)
+            let shape = RoundedRectangle(cornerRadius: Big.radius, style: .continuous)
+            VStack(spacing: 0) {
+                ForEach(Array(rest.enumerated()), id: \.element) { i, ai in
+                    if i > 0 { Divider().padding(.leading, Small.mark + 22) }
+                    small(ai)
+                }
+            }
+            .background(Color(Palette.field))
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Color(Palette.fieldHairline), lineWidth: 1))
+        }
+    }
+
+    private func header(_ text: String) -> some View {
+        Text(text).font(.footnote.weight(.medium)).foregroundStyle(Color.muted)
+    }
+
+    private func state(_ a: AI) -> ConnectDesign.Phase { ai == a ? phase : .rest }
+    private func lit(_ a: AI) -> Bool { ai == a && (pressed || phase == .waiting) }
+    private func dim(_ a: AI) -> Bool { ai != nil && ai != a && (phase == .waiting || phase == .connected) }
+
+    private func detail(_ a: AI) -> String {
+        switch state(a) {
+        case .waiting: ConnectV3.waiting(a)
+        case .connected: "Connected. Moving on\u{2026}"
+        case .failed: ConnectV3.failed(a)
+        default: ConnectV3.line(a)
+        }
+    }
+
+    @ViewBuilder private func trailing(_ a: AI, size: CGFloat) -> some View {
+        switch state(a) {
+        case .waiting: ProgressView().controlSize(.small)
+        case .connected: Image(systemName: "checkmark.circle.fill").font(.system(size: size, weight: .semibold)).foregroundStyle(.white, .green)
+        case .failed: Image(systemName: "exclamationmark.circle.fill").font(.system(size: size, weight: .semibold)).foregroundStyle(.white, Color(red: 0.86, green: 0.33, blue: 0.24))
+        default: Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+        }
+    }
+
+    private func big(_ a: AI) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Big.radius, style: .continuous)
+        let words = VStack(alignment: .leading, spacing: 2) {
+            Text(a.title).font(Big.title).foregroundStyle(Color.ink)
+            Text(detail(a)).font(Big.detail).foregroundStyle(state(a) == .rest ? Color.muted : Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        return Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack { ConnectDesign.Mark(ai: a, size: Big.mark); Spacer(); trailing(a, size: Big.check) }
+                    words
+                }
+            } else {
+                HStack(spacing: 12) {
+                    ConnectDesign.Mark(ai: a, size: Big.mark)
+                    words
+                    Spacer(minLength: 8)
+                    trailing(a, size: Big.check)
+                }
+            }
+        }
+        .padding(.horizontal, Big.padding)
+        .padding(.vertical, Big.rowPadding)
+        .frame(maxWidth: .infinity, minHeight: Big.height, alignment: .leading)
+        .background(lit(a) ? Color.amberSoft : Color(Palette.field), in: shape)
+        .overlay(shape.strokeBorder(lit(a) ? Color(Palette.amber) : Color(Palette.fieldHairline), lineWidth: lit(a) ? 1.5 : 1))
+        .scaleEffect(pressed && ai == a ? 0.985 : 1)
+        .opacity(dim(a) ? 0.45 : 1)
+    }
+
+    private func small(_ a: AI) -> some View {
+        HStack(spacing: 10) {
+            ConnectDesign.Mark(ai: a, size: Small.mark)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(a.title).font(Small.title).foregroundStyle(Color.ink)
+                Text(detail(a)).font(Small.detail).foregroundStyle(state(a) == .rest ? Color.muted : Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            trailing(a, size: Small.check)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, Small.pad)
+        .frame(maxWidth: .infinity, minHeight: Small.height, alignment: .leading)
+        .background(lit(a) ? Color.amberSoft : .clear)
+        .opacity(dim(a) ? 0.45 : 1)
+    }
+
+    enum Big {
+        #if os(macOS)
+        static let title = Font.system(size: 14, weight: .semibold), detail = Font.system(size: 12)
+        static let gap: CGFloat = 8, radius: CGFloat = 10, padding: CGFloat = 12, rowPadding: CGFloat = 10
+        static let height: CGFloat = 58, mark: CGFloat = 36, check: CGFloat = 16
+        #else
+        static let title = Font.body.weight(.semibold), detail = Font.subheadline
+        static let gap: CGFloat = 10, radius: CGFloat = 14, padding: CGFloat = 16, rowPadding: CGFloat = 12
+        static let height: CGFloat = 70, mark: CGFloat = 42, check: CGFloat = 20
+        #endif
+    }
+
+    enum Small {
+        #if os(macOS)
+        static let title = Font.system(size: 12, weight: .semibold), detail = Font.system(size: 11)
+        static let mark: CGFloat = 22, pad: CGFloat = 6, height: CGFloat = 38, check: CGFloat = 13
+        #else
+        static let title = Font.subheadline.weight(.semibold), detail = Font.footnote
+        static let mark: CGFloat = 28, pad: CGFloat = 8, height: CGFloat = 50, check: CGFloat = 17
+        #endif
+    }
+}
+
+/// The first-run step around the v3 choices (the same frame as A/B/C: Mac card, iPhone page).
+struct ConnectV3Screen: View {
+    typealias AI = ConnectDesign.AI
+    var found: [AI]
+    var ai: AI? = nil
+    var phase: ConnectDesign.Phase = .rest
+    var pressed = false
+
+    var body: some View {
+        ConnectV3Frame(skip: phase != .connected) {
+            ConnectV3Choices(found: found, ai: ai, phase: phase, pressed: pressed)
+        }
+    }
+}
+
+/// The step's frame: Back and progress, the title and why, the content, and the quiet foot.
+struct ConnectV3Frame<Content: View>: View {
+    var skip = true
+    @ViewBuilder let content: Content
+
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(ConnectDesign.title).font(ConnectDesign.Metrics.title).tracking(-0.4).foregroundStyle(Color.ink)
+            Text(ConnectDesign.line).font(ConnectDesign.Metrics.line).foregroundStyle(Color.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var foot: some View {
+        HStack(spacing: 28) {
+            if skip { ConnectDesign.Quiet(title: ConnectDesign.skip) }
+            ConnectDesign.Quiet(title: ConnectDesign.trouble)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var progress: some View {
+        HStack(spacing: 4) {
+            ForEach(0..<4) { i in Capsule().fill(i < 3 ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.line)).frame(height: 4) }
+        }
+        .frame(width: 120)
+    }
+
+    var body: some View {
+        #if os(macOS)
+        CardLayout {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Label("Back", systemImage: "chevron.left").font(.subheadline.weight(.semibold)).foregroundStyle(Color.muted)
+                    Spacer()
+                    progress
+                }
+                .frame(height: 24)
+                VStack(alignment: .leading, spacing: 18) {
+                    heading
+                    content
+                }
+                .padding(.top, 20)
+                Spacer(minLength: 8)
+                foot
+            }
+            .padding(.horizontal, 44)
+            .padding(.top, 26)
+            .padding(.bottom, 20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        #else
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                progress.padding(.top, 8)
+                heading
+                content
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 12)
+        }
+        .safeAreaInset(edge: .bottom) { foot.padding(.horizontal, 24).background { Backdrop() } }
+        .background { Backdrop() }
+        #endif
+    }
+}
+
+// MARK: - v3 journeys: the other side, drawn
+
+/// A drawn browser around a drawn page, for the storyboard frames we can't capture yet (pages
+/// behind someone's sign-in). Plain on purpose: it shows where the person is and what they press.
+struct JourneyBrowser<Page: View>: View {
+    let address: String
+    var tab: String = ""
+    @ViewBuilder let page: Page
+
+    var body: some View {
+        #if os(macOS)
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                HStack(spacing: 6) { ForEach([Color.red, .yellow, .green], id: \.self) { Circle().fill($0.opacity(0.8)).frame(width: 11, height: 11) } }
+                Text(tab).font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary)
+                    .padding(.horizontal, 12).padding(.vertical, 5)
+                    .background(Color.primary.opacity(0.06), in: .rect(cornerRadius: 7))
+                Spacer()
+            }
+            .padding(.horizontal, 12).padding(.top, 10).padding(.bottom, 6)
+            HStack(spacing: 6) {
+                Image(systemName: "lock.fill").font(.system(size: 10)).foregroundStyle(.secondary)
+                Text(address).font(.system(size: 12)).foregroundStyle(.primary)
+                Spacer()
+            }
+            .padding(.horizontal, 12).frame(height: 28)
+            .background(Color.primary.opacity(0.05), in: .rect(cornerRadius: 8))
+            .padding(.horizontal, 12).padding(.bottom, 8)
+            Divider()
+            page.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .background(Color(nsColor: .windowBackgroundColor))
+        #else
+        VStack(spacing: 0) {
+            page.frame(maxWidth: .infinity, maxHeight: .infinity)
+            HStack(spacing: 6) {
+                Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.secondary)
+                Text(address).font(.footnote)
+            }
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .background(.regularMaterial, in: .capsule)
+            .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 26)
+        }
+        .background(Color(uiColor: .systemBackground))
+        #endif
+    }
+}
+
+/// The orange ring that marks what the person presses in a drawn frame.
+struct PressHere: ViewModifier {
+    func body(content: Content) -> some View {
+        content.overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color(Palette.amber), lineWidth: 3).padding(-5))
+    }
+}
+
+extension View { func pressHere() -> some View { modifier(PressHere()) } }
+
+/// Drawn pages of the other side. Words are what the person needs to find; the real captures
+/// replace these tonight.
+enum JourneyPages {
+    static func block(_ w: CGFloat, _ h: CGFloat = 10) -> some View {
+        RoundedRectangle(cornerRadius: 4).fill(Color.primary.opacity(0.08)).frame(width: w, height: h)
+    }
+
+    static func button(_ title: String, dark: Bool = true) -> some View {
+        Text(title).font(.system(size: 14, weight: .semibold)).foregroundStyle(dark ? Color.white : Color.primary)
+            .padding(.horizontal, 18).padding(.vertical, 9)
+            .background(dark ? Color.black : Color.primary.opacity(0.08), in: .capsule)
+    }
+
+    static func field(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
+            Text(value).font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10).padding(.vertical, 8)
+                .background(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.primary.opacity(0.15)))
+        }
+    }
+
+    /// chatgpt.com: the place to add an app, with the add button.
+    static var chatgptAdd: some View {
+        HStack(alignment: .top, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) { ForEach(0..<7, id: \.self) { _ in block(110) } }
+                .padding(18).frame(width: 170, alignment: .leading).frame(maxHeight: .infinity, alignment: .top)
+                .background(Color.primary.opacity(0.03))
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text("Apps").font(.system(size: 22, weight: .semibold))
+                    Spacer()
+                    button("+  Add", dark: false).pressHere()
+                }
+                ForEach(0..<4, id: \.self) { _ in HStack(spacing: 10) { block(32, 32); VStack(alignment: .leading, spacing: 6) { block(120); block(220, 8) } } }
+            }
+            .padding(28)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+    }
+
+    /// chatgpt.com: the add form, the link already pasted.
+    static var chatgptForm: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("New app").font(.system(size: 18, weight: .semibold))
+            field("Name", "Pinto Notes")
+            field("Address", "https://mcp.pintonotes.com")
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.square.fill").foregroundStyle(.primary)
+                Text("I understand and want to continue").font(.system(size: 12))
+            }
+            HStack { Spacer(); button("Create").pressHere() }
+        }
+        .padding(24)
+        .frame(width: 380)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Color(white: 0.5).opacity(0.06)))
+        .background(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.primary.opacity(0.1)))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black.opacity(0.18))
+    }
+
+    /// The AI's own page, after: Pinto Notes is on its list.
+    static func connected(_ ai: String) -> some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 12) {
+                AppMark(size: 44)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Pinto Notes").font(.system(size: 16, weight: .semibold))
+                    HStack(spacing: 5) { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green); Text("Connected").font(.system(size: 12)).foregroundStyle(.secondary) }
+                }
+                Spacer()
+            }
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.primary.opacity(0.12)))
+            .frame(width: 340)
+            Text("Ask \(ai) about your notes.").font(.system(size: 13)).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Claude's directory entry for Pinto Notes, with its Connect.
+    static var claudeListing: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 14) {
+                AppMark(size: 56)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Pinto Notes").font(.system(size: 20, weight: .semibold))
+                    Text("Notes your AI can read and write").font(.system(size: 13)).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Text("Connect").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                    .padding(.horizontal, 18).padding(.vertical, 9)
+                    .background(Color(red: 0.80, green: 0.47, blue: 0.36), in: .rect(cornerRadius: 8))
+                    .pressHere()
+            }
+            block(420); block(360); block(390)
+        }
+        .padding(28)
+        .frame(maxWidth: 520)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.top, 30)
+    }
+
+    /// Our own page, as designed: it opens Pinto Notes at once. Today's page leads with signing in
+    /// (v3/real/connect-page-*.png); on a device with Pinto Notes it should lead with opening it.
+    static func ourPage(for ai: String, iphone: Bool = false) -> some View {
+        VStack(spacing: 18) {
+            AppMark(size: 56)
+            Text("Opening Pinto Notes\u{2026}").font(.system(size: 22, weight: .bold)).foregroundStyle(Color.ink)
+            Text("Choose Allow there to give \(ai) your notes.").font(.system(size: 14)).foregroundStyle(Color.muted)
+            Text("Open Pinto Notes").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                .padding(.horizontal, 22).padding(.vertical, 10)
+                .background(Color(Palette.amberButton), in: .capsule)
+            Text("Not on this \(iphone ? "iPhone" : "Mac")? Sign in instead").font(.system(size: 12)).foregroundStyle(Color.muted)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(red: 1, green: 0.95, blue: 0.89))
+        .environment(\.colorScheme, .light)
+    }
+
+    /// The browser's own question before it opens an app (Chrome, the first time).
+    static var openAppAsk: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Open Pinto Notes?").font(.system(size: 14, weight: .semibold))
+            Text("pintonotes.com wants to open this application.").font(.system(size: 12)).foregroundStyle(.secondary)
+            HStack(spacing: 6) { Image(systemName: "checkmark.square.fill"); Text("Always allow pintonotes.com to open Pinto Notes").font(.system(size: 11)) }
+            HStack {
+                Spacer()
+                button("Cancel", dark: false)
+                Text("Open Pinto Notes").font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                    .padding(.horizontal, 16).padding(.vertical, 9).background(Color.blue, in: .capsule).pressHere()
+            }
+        }
+        .padding(18).frame(width: 380)
+        .background(.background, in: .rect(cornerRadius: 12))
+        .shadow(radius: 20, y: 6)
+    }
+}
+
+/// A frame with the Pinto Notes window behind a sheet (the Allow sheet arrives over the app).
+struct JourneyOverApp<Sheet: View>: View {
+    @ViewBuilder let sheet: Sheet
+    var body: some View {
+        ZStack {
+            Backdrop()
+            Color.black.opacity(0.18)
+            sheet
+                .background(Color(Palette.sheetGround), in: .rect(cornerRadius: 14, style: .continuous))
+                .shadow(radius: 24, y: 8)
+        }
+    }
+}
