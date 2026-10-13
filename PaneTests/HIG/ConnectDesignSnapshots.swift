@@ -356,7 +356,7 @@ import UIKit
         for look in Self.looks {
             let tag = "\(look.dark ? "dark" : "light")-\(look.largest ? "largest" : "default")"
             for (name, view) in Self.frames {
-                let size = CGSize(width: 393, height: look.largest ? 3000 : 852)
+                let size = CGSize(width: 393, height: look.largest ? 2400 : 852)
                 let window = UIWindow(windowScene: scene)
                 window.frame = CGRect(origin: .zero, size: size)
                 window.overrideUserInterfaceStyle = look.dark ? .dark : .light
@@ -368,7 +368,7 @@ import UIKit
                 window.isHidden = false
                 try? await Task.sleep(for: .seconds(name.hasSuffix("allow") ? 1.8 : 0.8))
                 let format = UIGraphicsImageRendererFormat()
-                format.scale = 3
+                format.scale = look.largest ? 2 : 3
                 let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
                     window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
                 }
