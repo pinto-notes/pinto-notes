@@ -356,10 +356,12 @@ import UIKit
         for look in Self.looks {
             let tag = "\(look.dark ? "dark" : "light")-\(look.largest ? "largest" : "default")"
             for (name, view) in Self.frames {
-                let size = CGSize(width: 393, height: look.largest ? 1700 : 852)
+                let size = CGSize(width: 393, height: look.largest ? 3000 : 852)
                 let window = UIWindow(windowScene: scene)
                 window.frame = CGRect(origin: .zero, size: size)
                 window.overrideUserInterfaceStyle = look.dark ? .dark : .light
+                // Reaches sheets too, which don't inherit the SwiftUI environment.
+                window.traitOverrides.preferredContentSizeCategory = look.largest ? .accessibilityExtraExtraExtraLarge : .large
                 window.rootViewController = UIHostingController(rootView: view
                     .dynamicTypeSize(look.largest ? .accessibility5 : .large)
                     .tint(Color(PColor.paneAccent)).environment(\.locale, Locale(identifier: "en_US")))

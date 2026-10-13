@@ -1132,15 +1132,25 @@ struct ConnectV3Choices: View {
     }
 
     private func small(_ a: AI) -> some View {
-        HStack(spacing: 10) {
-            ConnectDesign.Mark(ai: a, size: Small.mark)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(a.title).font(Small.title).foregroundStyle(Color.ink)
-                Text(detail(a)).font(Small.detail).foregroundStyle(state(a) == .rest ? Color.muted : Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+        let words = VStack(alignment: .leading, spacing: 1) {
+            Text(a.title).font(Small.title).foregroundStyle(Color.ink)
+            Text(detail(a)).font(Small.detail).foregroundStyle(state(a) == .rest ? Color.muted : Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        return Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack { ConnectDesign.Mark(ai: a, size: Small.mark); Spacer(); trailing(a, size: Small.check) }
+                    words
+                }
+            } else {
+                HStack(spacing: 10) {
+                    ConnectDesign.Mark(ai: a, size: Small.mark)
+                    words
+                    Spacer(minLength: 8)
+                    trailing(a, size: Small.check)
+                }
             }
-            Spacer(minLength: 8)
-            trailing(a, size: Small.check)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, Small.pad)
