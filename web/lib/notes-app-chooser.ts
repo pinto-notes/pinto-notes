@@ -30,7 +30,7 @@ export const ALSO_PINTO = "Pinto Notes is another option if you want your AI to 
 export const PICKS: Record<Pick, { app: string; href: string; why: string; facts: string }> = {
   pinto: { app: "Pinto Notes", href: "#pinto-notes", why: "Your AI can search, read and edit your lists, quick notes or longer writing on your Mac and iPhone.", facts: "Free. Mac and iPhone, macOS 26 and iOS 26 or later." },
   apple_notes: { app: "Apple Notes", href: "#apple-notes", why: "Your lists and quick notes stay in sync across your Apple devices through iCloud.", facts: "Free. Mac and iPhone." },
-  bear: { app: "Bear", href: "#bear", why: "You write longer notes on Apple devices and can organise your Markdown writing with nested tags.", facts: "Free. Sync $3.99 a month or $39.99 a year. Mac, iPhone. Web with Pro." },
+  bear: { app: "Bear", href: "#bear", why: "You write longer notes on Apple devices and can organize your Markdown writing with nested tags.", facts: "Free. Sync $3.99 a month or $39.99 a year. Mac, iPhone. Web with Pro." },
   obsidian_wiki: { app: "Obsidian", href: "#obsidian", why: "You can build your wiki with links between notes and see their connections in a graph.", facts: "Free. Sync from $4 a month, billed yearly. Mac, Windows, Linux, iPhone, Android." },
   obsidian_writing: { app: "Obsidian", href: "#obsidian", why: "You can keep your longer writing in Markdown files and work across your Mac, Windows or Android devices.", facts: "Free. Sync from $4 a month, billed yearly. Mac, Windows, Linux, iPhone, Android." },
   notion: { app: "Notion", href: "#notion", why: "You can keep your team's projects together with shared pages, databases, wikis and boards.", facts: "Free plan. Plus paid. Mac, Windows, web and phones." },

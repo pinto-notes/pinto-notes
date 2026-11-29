@@ -163,7 +163,7 @@ export default function Page() {
         caption="Bear 2 on the Mac and iPhone. Image: Bear." />
       <p>
         Bear is a Markdown notes app for Mac, iPhone and iPad, and the one to point a writer to. It&apos;s beautiful and fast, and
-        organises notes with nested tags instead of folders. It has won an Apple Design Award.
+        organizes notes with nested tags instead of folders. It has won an Apple Design Award.
       </p>
       <p>
         Bear Free keeps notes on one device. Bear Pro adds iCloud sync, more themes and more export formats, for $3.99 a month or $39.99 a
