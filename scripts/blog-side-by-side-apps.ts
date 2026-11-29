@@ -25,6 +25,56 @@ type Post = { post: string; slug: string; today: string; values: (start: Values)
 const weights = (reps: number, kg?: number, n = 3) => Array.from({ length: n }, () => (kg === undefined ? { reps } : { reps, kg }));
 
 const POSTS: Record<string, Post> = {
+  // iphone-notes-meal-plan-template: Monday 7 December 2026. The post's eight "dinners we cook" are the dinners of the
+  // two weeks before (23 and 30 November); this week's four, Monday to Thursday, are four of them, with the same
+  // ingredients as the note's To buy list. Chicken thighs and Lemons ticked, as in the note. The phone has Friday's
+  // dinner sheet open: Had before offers the other four dinners, each with its groceries (cut under Who cooks). The
+  // Mac shows the Week tab in one column (from 1100 pt its Earlier weeks column is 340 pt and cuts the dinner lines).
+  "meal-plan-rotation": {
+    post: "iphone-notes-meal-plan-template", slug: "meal-plan", today: "2026-12-07",
+    values: (v) => {
+      const i = (name: string, aisle: string) => ({ name, aisle });
+      const meals: Record<string, { name: string; aisle: string }[]> = {
+        "Lemon chicken with rice": [i("Chicken thighs", "Meat and fish"), i("Lemons", "Fruit and veg"), i("Rice", "Dry goods")],
+        "Pasta with tomato and basil": [i("Pasta", "Dry goods"), i("Cherry tomatoes", "Fruit and veg"), i("Basil", "Fruit and veg")],
+        "Fish tacos": [i("White fish", "Meat and fish"), i("Limes", "Fruit and veg"), i("Tortillas", "Bakery")],
+        "Chickpea curry": [i("Chickpeas", "Tins and jars"), i("Coconut milk", "Tins and jars"), i("Onions", "Fruit and veg"), i("Rice", "Dry goods")],
+        "Homemade pizza": [i("Pizza dough", "Bakery"), i("Mozzarella", "Dairy and eggs"), i("Basil", "Fruit and veg")],
+        "Roast chicken": [i("Whole chicken", "Meat and fish"), i("Potatoes", "Fruit and veg"), i("Garlic", "Fruit and veg")],
+        "Salmon with greens": [i("Salmon", "Meat and fish"), i("Broccoli", "Fruit and veg")],
+        "Chili with beans": [i("Beef mince", "Meat and fish"), i("Kidney beans", "Tins and jars"), i("Chopped tomatoes", "Tins and jars")],
+      };
+      const plan: [string, string][] = [
+        ["2026-11-23", "Roast chicken"], ["2026-11-24", "Pasta with tomato and basil"], ["2026-11-25", "Chili with beans"], ["2026-11-26", "Fish tacos"],
+        ["2026-11-30", "Salmon with greens"], ["2026-12-01", "Chickpea curry"], ["2026-12-02", "Homemade pizza"], ["2026-12-03", "Lemon chicken with rice"],
+        ["2026-12-07", "Lemon chicken with rice"], ["2026-12-08", "Pasta with tomato and basil"], ["2026-12-09", "Fish tacos"], ["2026-12-10", "Chickpea curry"],
+      ];
+      v.cooks = ["Me"];
+      v.dinners = plan.map(([date, dish], n) => ({ id: `d${n + 1}`, date, dish, ingredients: meals[dish] }));
+      v.bought = { "2026-12-07": ["chicken thigh", "lemon"] };
+      v.extras = [];
+      return v;
+    },
+    phone: [{ tap: "Add dinner on Friday" }, { wait: 500 }],
+    phoneSize: { width: 390, height: 844, scale: 2, crop: 572 },
+    macSize: { width: 763, height: 1200, scale: 2, crop: 1050 },
+  },
+  // apple-notes-bullet-journal-template: Thursday 10 December 2026. The note's mood tracker, a word a day from the 1st to
+  // the 10th, as the mood log's days (Awful 1, Low 2, Okay 3, Good 4, Great 5); sleep off, as the note has none. Month.
+  "bullet-journal-mood": {
+    post: "apple-notes-bullet-journal-template", slug: "mood-energy-log", today: "2026-12-10",
+    values: (v) => {
+      const moods = [4, 3, 4, 2, 5, 4, 3, 3, 4, 4];
+      v.days = Object.fromEntries(moods.map((mood, n) => [`2026-12-${String(n + 1).padStart(2, "0")}`, { mood }]));
+      v.logSleep = false;
+      return v;
+    },
+    phone: [{ tap: "Month" }],
+    mac: [{ tap: "Month" }],
+    // Cut under the calendar's line, before the month's numbers (no energy is logged, so its number is empty).
+    phoneSize: { width: 390, height: 844, scale: 2, crop: 540 },
+    macSize: { width: 763, height: 1000, scale: 2, crop: 568 },
+  },
   // apple-notes-new-year-resolution-template: Thursday 14 January 2027, the tracker started on Friday 1 January.
   // The post's six resolutions as habits: three every day, two a set number of days a week, one on Sundays.
   // Today Read and Spanish are done, as ticked in the post's note. One Spanish day was skipped (a trip).
