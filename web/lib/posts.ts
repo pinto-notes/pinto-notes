@@ -176,7 +176,7 @@ export const posts: Post[] = [
     excerpt: "Pinto Notes, Apple Notes, Bear, Obsidian, Notion and Craft, compared on price, iPhone apps, where your notes live and whether ChatGPT and Claude can use them.",
     category: "Comparisons",
     date: "2026-11-07",
-    updated: "2026-11-07",
+    updated: "2026-11-29",
     image: SHOTS.aiEdit,
     thumb: cover("sage", "best-notes-app-for-mac", 1600, 1000, "The icons of Pinto Notes, Apple Notes, Bear, Obsidian, Notion and Craft as paper tiles in a row"),
     draft: false,
