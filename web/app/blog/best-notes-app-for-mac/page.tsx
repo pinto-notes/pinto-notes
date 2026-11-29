@@ -1,6 +1,7 @@
 import { PostPage, postMetadata } from "@/lib/PostPage";
 import { Answer, PostFigure } from "@/lib/PostParts";
 import { PostCta } from "@/lib/PostCta";
+import { NotesAppChooser } from "@/lib/NotesAppChooser";
 
 export const dynamic = "force-static";
 export const metadata = postMetadata("best-notes-app-for-mac", {
@@ -9,7 +10,8 @@ export const metadata = postMetadata("best-notes-app-for-mac", {
 
 type Row = { app: string; price: string; apple: string; other: string; where: string; ai: string; reach: string };
 
-// Every price and feature was read on the maker's own pages or its US App Store listing on 7 November 2026:
+// Every price and feature was read on the maker's own pages or its US App Store listing on 7 November 2026 (Bear's price
+// again on 29 November 2026: Pro went from $2.99 to $3.99 a month, $29.99 to $39.99 a year):
 // support.apple.com/guide/notes and /en-us/102651, bear.app (and its FAQ), obsidian.md (pricing, sync, cli),
 // notion.com (pricing, desktop, help/notion-mcp), craft.do (and pricing), evernote.com/compare-plans,
 // getupnote.com, goodnotes.com/pricing, and the App Store listings of Notion, Craft, Evernote and OneNote.
@@ -17,7 +19,7 @@ type Row = { app: string; price: string; apple: string; other: string; where: st
 const ROWS: Row[] = [
   { app: "Pinto Notes", price: "Free", apple: "iPhone", other: "No", where: "Markdown, encrypted on your device, synced", ai: "No, bring your own", reach: "Yes, from any device, with Undo and history" },
   { app: "Apple Notes", price: "Comes with your Mac", apple: "iPhone and iPad", other: "No (iCloud.com in a browser)", where: "Apple's database, in iCloud", ai: "Siri AI on macOS 27 (beta)", reach: "On your Mac only: ChatGPT reads open notes, Claude through an extension" },
-  { app: "Bear", price: "Free; sync needs Pro ($2.99 a month)", apple: "iPhone and iPad", other: "No (Bear Web in a browser)", where: "Markdown, in iCloud", ai: "No", reach: "Claude on your Mac (Bear's MCP server)" },
+  { app: "Bear", price: "Free; sync needs Pro ($3.99 a month)", apple: "iPhone and iPad", other: "No (Bear Web in a browser)", where: "Markdown, in iCloud", ai: "No", reach: "Claude on your Mac (Bear's MCP server)" },
   { app: "Obsidian", price: "Free; Sync from $4 a month, billed yearly", apple: "iPhone and iPad", other: "Windows, Android, Linux", where: "Plain Markdown files on your disk", ai: "No (plugins)", reach: "Agents on the same computer; no official hosted connector" },
   { app: "Notion", price: "Free; Plus $11.99 a month (App Store)", apple: "iPhone and iPad", other: "Windows, Android, web", where: "Notion's servers", ai: "Notion AI (trial on Free and Plus)", reach: "Yes, official MCP server" },
   { app: "Craft", price: "Free; Plus $9.99 a month (App Store)", apple: "iPhone and iPad", other: "Windows, web", where: "Craft's servers", ai: "Yes (about 20 lifetime sessions free)", reach: "Yes, official MCP server" },
@@ -73,9 +75,8 @@ export default function Page() {
             good. <strong>Bear</strong> is the nicest place to write, <strong>Obsidian</strong> is for plain files and plugins,{" "}
             <strong>Notion</strong> is for teams, and <strong>Craft</strong> makes the best-looking documents.
           </p>
-          <PostCta slug="best-notes-app-for-mac" position="answer" title="Pinto Notes is free on Mac and iPhone.">
-            <p>Your notes, with ChatGPT and Claude able to use them, and every change undoable.</p>
-          </PostCta>
+          {/* Experiment B49 (29 Nov 2026): three questions and the app that fits, in place of the download card. */}
+          <NotesAppChooser slug="best-notes-app-for-mac" />
         </Answer>
       }
       hero={<></>}
@@ -95,7 +96,7 @@ export default function Page() {
         </table>
       </div>
       <p>
-        Prices are the maker&apos;s own page or the US App Store, read on 7 November 2026. Some makers charge less on their own website than
+        Prices are the maker&apos;s own page or the US App Store, read on 7 November 2026 (Bear&apos;s again on 29 November). Some makers charge less on their own website than
         in the App Store.
       </p>
 
@@ -129,12 +130,12 @@ export default function Page() {
         was. Notes are stored as markdown and encrypted on your device before they sync, and the code is open source under the MIT license.
       </p>
       <p>
-        <strong>Where it falls short:</strong> it runs on Mac and iPhone only, with no Windows or Android, no handwriting, and no shared notes. It&apos;s also
+        <strong>Where it falls short:</strong> it runs on Mac and iPhone only, with no Windows or Android and no handwriting. It&apos;s also
         new, so it doesn&apos;t have the years of polish Apple Notes and Bear have.
       </p>
       <p><strong>Best for:</strong> anyone who already asks ChatGPT or Claude to plan things, and is tired of pasting notes back and forth.</p>
 
-      <h2>2. Apple Notes: best if you want nothing new to install</h2>
+      <h2 id="apple-notes">2. Apple Notes: best if you want nothing new to install</h2>
       <PostFigure src="/blog/news/apple-notes-mac-groceries" width={1600} height={1000}
         alt="Apple Notes on a Mac: folders in the sidebar, a list of notes, and a Groceries note with a checklist where three items are ticked."
         caption="A Groceries note in Apple Notes on a Mac. Screenshot: Pinto Notes." />
@@ -156,16 +157,16 @@ export default function Page() {
       </p>
       <p><strong>Best for:</strong> people who live on Apple devices and want something free and solid.</p>
 
-      <h2>3. Bear: best for writing</h2>
+      <h2 id="bear">3. Bear: best for writing</h2>
       <PostFigure src="/blog/news/bear-2-mac-and-iphone" width={1270} height={760}
         alt="Bear 2 on a Mac and an iPhone: a sidebar of nested tags, a list of notes and a note about the North Pole with a highlight, a footnote and a table."
         caption="Bear 2 on the Mac and iPhone. Image: Bear." />
       <p>
         Bear is a Markdown notes app for Mac, iPhone and iPad, and the one to point a writer to. It&apos;s beautiful and fast, and
-        organises notes with nested tags instead of folders. It has won an Apple Design Award.
+        organizes notes with nested tags instead of folders. It has won an Apple Design Award.
       </p>
       <p>
-        Bear Free keeps notes on one device. Bear Pro adds iCloud sync, more themes and more export formats, for $2.99 a month or $29.99 a
+        Bear Free keeps notes on one device. Bear Pro adds iCloud sync, more themes and more export formats, for $3.99 a month or $39.99 a
         year after a 7-day trial. Sync respects Advanced Data Protection, though note titles and tag names stay unencrypted, and Pro lets
         you lock single notes with a password.
       </p>
@@ -176,7 +177,7 @@ export default function Page() {
       <p><strong>Where it falls short:</strong> Apple only, sync costs money, and no AI on your phone or the web.</p>
       <p><strong>Best for:</strong> writers, students and anyone who likes Markdown and tags.</p>
 
-      <h2>4. Obsidian: best for plain files and plugins</h2>
+      <h2 id="obsidian">4. Obsidian: best for plain files and plugins</h2>
       <PostFigure src="/blog/news/obsidian-mac-groceries" width={1600} height={1000}
         alt="Obsidian on a Mac: a vault's folders in the sidebar and the Groceries note open in a tab, with ticked items struck through."
         caption="The same Groceries note in Obsidian on a Mac, as a Markdown file in a folder. Screenshot: Pinto Notes." />
@@ -197,7 +198,7 @@ export default function Page() {
       <p><strong>Where it falls short:</strong> it takes setup, plugins you rely on can stop being maintained, and sync or AI access means paying or tinkering.</p>
       <p><strong>Best for:</strong> people who want to own their files and enjoy building their own system.</p>
 
-      <h2>5. Notion: best for teams</h2>
+      <h2 id="notion">5. Notion: best for teams</h2>
       <PostFigure src="/blog/news/notion-mac-team-weekly" width={1600} height={1000}
         alt="A Notion page on a Mac called Team weekly, with team and participant properties, an agenda with a chart, and action items with checkboxes."
         caption="A team meeting page in Notion on a Mac. Image: Notion." />
@@ -213,7 +214,7 @@ export default function Page() {
       <p><strong>Where it falls short:</strong> heavy for quick personal notes, and your notes live on Notion&apos;s servers, so getting them out means an export.</p>
       <p><strong>Best for:</strong> teams, and people who want databases and project tracking next to their notes.</p>
 
-      <h2>6. Craft: best-looking documents</h2>
+      <h2 id="craft">6. Craft: best-looking documents</h2>
       <PostFigure src="/blog/news/craft-mac-big-sur-trip" width={1200} height={1225} maxWidth={560}
         alt="Craft on a Mac: a sidebar of folders and a Big Sur Road Trip document with a cover photo, a checklist and day cards with photos."
         caption="A Craft document with a checklist and cards, on a Mac. Image: Craft, from the Mac App Store." />
@@ -229,7 +230,7 @@ export default function Page() {
       <p><strong>Where it falls short:</strong> the free plan is limited, and your notes live on Craft&apos;s servers.</p>
       <p><strong>Best for:</strong> people who write plans, proposals and guides for other people to read.</p>
 
-      <h2>Didn&apos;t make the list</h2>
+      <h2 id="didnt-make-the-list">Didn&apos;t make the list</h2>
       <ul>
         <li><strong>Evernote.</strong> Still capable, with strong search, its own AI assistant and an MCP connection. The free plan is now 50 notes, one notebook and one device; Starter is $14.99 a month or $99 a year.</li>
         <li><strong>UpNote.</strong> Clean, cheap and on every platform, including Windows, Linux and Android: free up to 50 notes, then $1.99 a month or $39.99 once. No built-in AI and no official connector for ChatGPT or Claude, though it has URL automation.</li>
