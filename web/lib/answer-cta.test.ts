@@ -37,6 +37,8 @@ const E = [
   "iphone-notes-gym-template", "iphone-notes-travel-itinerary-template",
   // 28 Nov 2026: the new year resolution and goals posts (B48).
   "apple-notes-new-year-resolution-template", "iphone-notes-goals-template",
+  // 29 Nov 2026: the iPhone meal plan and bullet journal posts (B50).
+  "iphone-notes-meal-plan-template", "apple-notes-bullet-journal-template",
 ];
 
 // Experiment B40 (24 Nov 2026): on the budget post the Pinto budget template runs live under the intro (lib/LiveBudget.tsx),

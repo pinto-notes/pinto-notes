@@ -84,7 +84,7 @@ export default function Page() {
         <li>Pin the note so it&apos;s always on top. To keep it private, lock it.</li>
         <li>When it gets long, start a new note for the next month.</li>
       </Steps>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-mood-tracker">a mood tracker</a>, <a href="/blog/apple-notes-habit-tracker">a habit tracker</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-mood-tracker">a mood tracker</a>, <a href="/blog/apple-notes-habit-tracker">a habit tracker</a>, <a href="/blog/apple-notes-bullet-journal-template">a bullet journal</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
     </PostPage>
   );
 }

@@ -40,6 +40,8 @@ export const SHELVES: Shelf[] = [
       { slug: "iphone-notes-travel-itinerary-template", ask: "Can Notes hold a trip itinerary?" },
       { slug: "apple-notes-new-year-resolution-template", ask: "Can a resolutions note count my weekly walks?" },
       { slug: "iphone-notes-goals-template", ask: "Can Notes remember which weeks I met a goal?" },
+      { slug: "iphone-notes-meal-plan-template", ask: "Can Notes make a shopping list from my dinners?" },
+      { slug: "apple-notes-bullet-journal-template", ask: "Can Notes turn a mood tracker into a colored month?" },
       { slug: "apple-notes-cornell-notes-template", ask: "Can I do Cornell notes in Notes?" },
       { slug: "export-apple-notes-to-markdown", ask: "How do I get my notes out as Markdown?" },
     ],

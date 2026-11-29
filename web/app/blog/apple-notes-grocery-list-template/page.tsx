@@ -90,7 +90,7 @@ export default function Page() {
         <li>Turn on Automatically sort checked items in the Notes settings. Each thing you tick drops to the bottom of its aisle.</li>
         <li>Pin the note, and share it so everyone at home can add to it. Untick the weekly things when you&apos;re back: <MenuPath steps={["Format", "More", "Uncheck All"]} /></li>
       </Steps>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-meal-planner-template">a meal planner</a>, <a href="/blog/apple-notes-recipe-template">a recipe template</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-meal-planner-template">a meal planner</a>, <a href="/blog/iphone-notes-meal-plan-template">a meal plan from the dinners you cook</a>, <a href="/blog/apple-notes-recipe-template">a recipe template</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
     </PostPage>
   );
 }
