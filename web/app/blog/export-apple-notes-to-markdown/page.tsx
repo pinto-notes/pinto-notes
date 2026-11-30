@@ -10,7 +10,7 @@ const FAQ = [
     "Yes, since macOS 26 and iOS 26. On a Mac, click the note and choose File, Export as, Markdown (in macOS 27 the menu is called Export To). On iPhone, open the note, tap the Share button and tap Export as Markdown. Older versions can't export Markdown on their own.",
   ] },
   { q: "Can I export all my Apple Notes to Markdown at once?", a: [
-    "Not with a documented Apple feature. On a Mac, use Exporter from the Mac App Store, Apple Notes Exporter on GitHub, or Pinto Notes. In Pinto Notes, choose File, Import from Apple Notes, then File, Export All Notes to save a zip of Markdown files.",
+    "Not with a documented Apple feature. On a Mac, use Exporter from the Mac App Store, Apple Notes Exporter on GitHub, or Pinto Notes. In Pinto Notes, choose File, Import Notes, Import from Apple Notes, then File, Export All Notes to save a zip of Markdown files.",
   ] },
   { q: "Does the Markdown export keep images and attachments?", a: [
     "Pictures, yes: in a test on macOS 27 they were copied into an Attachments folder next to the Markdown file and linked from the text. Links to other notes and web links were dropped, and a table cell with two lines broke its row.",
@@ -27,7 +27,7 @@ const FAQ = [
 // Apple Notes…; File, Export All Notes…, "signed in or not"; Pane/Model/NoteExport.swift makes the zip).
 const EXPORT_ALL_STEPS = [
   "Download Pinto Notes for your Mac, free.",
-  "Choose File, Import from Apple Notes, then import your notes.",
+  "Choose File, Import Notes, Import from Apple Notes, then import your notes.",
   "Choose File, Export All Notes for a zip of Markdown files.",
 ];
 const EXPORT_ALL_MAC = {
@@ -162,9 +162,9 @@ export default function Page() {
       </p>
       <PostFigure src="/blog/pinto/import-from-apple-notes-sheet" width={1090} height={1260} maxWidth={420}
         alt="The Import from Apple Notes sheet in Pinto Notes on a Mac, with every note listed under its folder and ticked, and an Import button."
-        caption="File, Import from Apple Notes in Pinto Notes. Apple Notes isn't changed." />
+        caption="File, Import Notes, Import from Apple Notes in Pinto Notes. Apple Notes isn't changed." />
       <p>
-        On a Mac, <a href="/blog/import-your-notes">File, Import from Apple Notes</a> brings over the notes you pick in one go, in their
+        On a Mac, <a href="/blog/import-your-notes">File, Import Notes, Import from Apple Notes</a> brings over the notes you pick in one go, in their
         folders, with tables and pictures. Be aware of what it leaves behind: other attachments and locked notes stay in Apple Notes.
         Then File, Export All Notes saves a zip of Markdown files in their folders, with pictures linked from a Files folder. Each file
         starts with the note&apos;s dates and tags. The notes stay in Pinto Notes as Markdown you can edit on Mac and iPhone, and export

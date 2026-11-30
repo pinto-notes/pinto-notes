@@ -30,7 +30,7 @@ describe("the every-note-at-once card on the Markdown export post (B51)", () => 
     expect(menu).toContain('Text("Import from Apple Notes…")');
     expect(menu).toContain('Button("Export All Notes\\u{2026}")');
     expect(menu).toContain("signed in or not");
-    expect(consts.indexOf("File, Import from Apple Notes")).toBeLessThan(consts.indexOf("File, Export All Notes"));
+    expect(consts.indexOf("File, Import Notes, Import from Apple Notes")).toBeLessThan(consts.indexOf("File, Export All Notes"));
     // Without Full Disk Access checklists come in as bullet lists (Pane/Views/AppleNotesImport.swift), so the card says so.
     expect(consts).toContain("Checklists keep their ticks with Full Disk Access");
   });
