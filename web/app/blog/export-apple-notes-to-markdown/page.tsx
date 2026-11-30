@@ -10,10 +10,10 @@ const FAQ = [
     "Yes, since macOS 26 and iOS 26. On a Mac, click the note and choose File, Export as, Markdown (in macOS 27 the menu is called Export To). On iPhone, open the note, tap the Share button and tap Export as Markdown. Older versions can't export Markdown on their own.",
   ] },
   { q: "Can I export all my Apple Notes to Markdown at once?", a: [
-    "Not with a documented Apple feature. Apple's guides describe exporting the note you have open. To export a folder or your whole library, use a free exporter on your Mac, such as Apple Notes Exporter or notes-exporter on GitHub.",
+    "Not with a documented Apple feature. On a Mac, use Exporter from the Mac App Store, Apple Notes Exporter on GitHub, or Pinto Notes. In Pinto Notes, choose File, Import Notes, Import from Apple Notes, then File, Export All Notes to save a zip of Markdown files.",
   ] },
   { q: "Does the Markdown export keep images and attachments?", a: [
-    "Pictures, yes: in my test on macOS 27 they were copied into an Attachments folder next to the Markdown file and linked from the text. Links to other notes and web links were dropped, and a table cell with two lines broke its row.",
+    "Pictures, yes: in a test on macOS 27 they were copied into an Attachments folder next to the Markdown file and linked from the text. Links to other notes and web links were dropped, and a table cell with two lines broke its row.",
   ] },
   { q: "Can I export a locked note?", a: [
     "Unlock it first. Apple's iPhone guide says a locked note must be unlocked before you export it to Pages, and it doesn't describe a way around that for Markdown.",
@@ -23,11 +23,23 @@ const FAQ = [
   ] },
 ];
 
+// The whole-library route in Pinto Notes, as the Mac app's own menus name it (Pane/Views/RootView.swift: File, Import from
+// Apple Notes…; File, Export All Notes…, "signed in or not"; Pane/Model/NoteExport.swift makes the zip).
+const EXPORT_ALL_STEPS = [
+  "Download Pinto Notes for your Mac, free.",
+  "Choose File, Import Notes, Import from Apple Notes, then import your notes.",
+  "Choose File, Export All Notes for a zip of Markdown files.",
+];
+const EXPORT_ALL_MAC = {
+  fine: "Free, for macOS 26 or later. No account needed. Apple Notes isn't changed. Checklists keep their ticks with Full Disk Access. Locked notes stay in Apple Notes.",
+  ios: "The import from Apple Notes runs on a Mac. Send yourself the link. The iPhone app keeps notes as Markdown too.",
+};
+
 export default function Page() {
   return (
     <PostPage
       slug="export-apple-notes-to-markdown"
-      intro={<>Apple Notes can finally export Markdown on its own, which is good news if you want your notes in Obsidian, in a git repository or in a chat with ChatGPT. Here&apos;s how it works on a Mac and an iPhone, what to check in the file, and what to use when you want every note, not just one.</>}
+      intro={<>Apple Notes can finally export Markdown on its own, which is good news if you want your notes in Obsidian, in a git repository or in a chat with your AI. Here&apos;s how it works on a Mac and an iPhone, what to check in the file, and what to use when you want every note, not just one.</>}
       answer={
         <Answer jump={[
           { href: "#mac", label: "On a Mac" },
@@ -37,12 +49,13 @@ export default function Page() {
         ]}>
           <p>
             On macOS 26 and iOS 26 or later, Apple Notes exports a note as a Markdown file: File, Export To, Markdown on a Mac (Export as
-            in macOS 26), and Share, Export as Markdown on iPhone. It works one note at a time. For a whole library you need a free exporter.
+            in macOS 26), and Share, Export as Markdown on iPhone. Apple&apos;s guides cover the note you have open. For every note at once you
+            need a tool: the card below is one way, and the <a href="#all">table further down</a> lists others.
           </p>
-          {/* Experiment B1 (13 Nov 2026): the download where readers are, not only at the end. */}
-          <PostCta slug="export-apple-notes-to-markdown" position="answer" title="Every note as Markdown, without exporting.">
-            <p>Pinto Notes works like Apple Notes, and every note is Markdown underneath. On a Mac it brings over the notes you pick in one go, in their folders. Apple Notes isn&apos;t changed.</p>
-          </PostCta>
+          {/* Experiment B51 (30 Nov 2026): readers search for every note at once, so the card gives that, as Pinto's import then
+              Export All Notes. It replaced B1's "Every note as Markdown, without exporting." Read by position "export-all". */}
+          <PostCta slug="export-apple-notes-to-markdown" position="export-all" look="note" title="Every note as Markdown files, in their folders."
+            steps={EXPORT_ALL_STEPS} macJob={EXPORT_ALL_MAC}>{null}</PostCta>
         </Answer>
       }
       hero={<PostFigure priority src="/blog/macos27/notes27-export-to" width={1138} height={855} maxWidth={569}
@@ -131,8 +144,10 @@ export default function Page() {
           </thead>
           <tbody>
             <tr><th scope="row">Apple Notes&apos; own export</th><td>One note to one Markdown file, on Mac and iPhone</td><td>macOS 26 or iOS 26 and later; nothing to install</td></tr>
+            <tr><th scope="row"><a href="https://apps.apple.com/us/app/exporter/id1099120373?mt=12" rel="noopener">Exporter</a></th><td>Exports every note as Markdown or HTML. Keeps folders, dates, attachments and checklist ticks</td><td>Free Mac App Store app. The notebook filter and scheduled backups cost extra</td></tr>
             <tr><th scope="row"><a href="https://github.com/kzaremski/apple-notes-exporter" rel="noopener">Apple Notes Exporter</a></th><td>A Mac app that exports every note, in its folders, to Markdown and other formats, with attachments beside each note</td><td>Free and open source (GPL); download from GitHub; asks for Full Disk Access</td></tr>
             <tr><th scope="row"><a href="https://github.com/storizzi/notes-exporter" rel="noopener">notes-exporter</a></th><td>A command-line script that exports your notes to HTML, Markdown, PDF or Word, with images</td><td>Free and open source (MIT); needs Python and the Terminal</td></tr>
+            <tr><th scope="row"><a href="/blog/import-your-notes">Pinto Notes</a></th><td>Imports Apple Notes, then exports a zip of Markdown files in their folders, with pictures, dates and tags</td><td>Free, on macOS 26 or later. Checklist ticks need Full Disk Access. Skips locked notes and attachments besides pictures</td></tr>
           </tbody>
         </table>
       </div>
@@ -143,17 +158,18 @@ export default function Page() {
 
       <h2>If you&apos;re moving somewhere, not making a backup</h2>
       <p>
-        An export is the right tool for a backup or a one-off move into Obsidian or a repository. If what you actually want is Markdown notes that still work like Apple
-        Notes, that&apos;s what Pinto Notes is for: it looks and works like Apple Notes on iPhone and Mac, and every note is Markdown underneath.
+        An export is the right tool for a backup or a one-off move into Obsidian or a repository.
       </p>
       <PostFigure src="/blog/pinto/import-from-apple-notes-sheet" width={1090} height={1260} maxWidth={420}
         alt="The Import from Apple Notes sheet in Pinto Notes on a Mac, with every note listed under its folder and ticked, and an Import button."
-        caption="File, Import from Apple Notes in Pinto Notes. Apple Notes isn't changed." />
+        caption="File, Import Notes, Import from Apple Notes in Pinto Notes. Apple Notes isn't changed." />
       <p>
-        On a Mac, <a href="/blog/import-your-notes">File, Import from Apple Notes</a> brings over the notes you pick in one go, in their
-        folders, with tables and pictures. Be aware of what it leaves behind: other attachments and locked notes stay in Apple Notes. And
-        once your notes are Markdown in Pinto Notes, ChatGPT or Claude can read and edit them directly, with your approval, instead of you
-        pasting files into a chat. <a href="/blog/connect-chatgpt-to-your-notes">Connecting ChatGPT or Claude</a> takes a couple of minutes.
+        On a Mac, <a href="/blog/import-your-notes">File, Import Notes, Import from Apple Notes</a> brings over the notes you pick in one go, in their
+        folders, with tables and pictures. Be aware of what it leaves behind: other attachments and locked notes stay in Apple Notes.
+        Then File, Export All Notes saves a zip of Markdown files in their folders, with pictures linked from a Files folder. Each file
+        starts with the note&apos;s dates and tags. The notes stay in Pinto Notes as Markdown you can edit on Mac and iPhone, and export
+        again any time. Your AI can read and edit them with your approval: <a href="/blog/connect-chatgpt-to-your-notes">connecting your AI</a> takes
+        a couple of minutes.
         The <a href="/templates">templates</a> give your AI a ready note to work in, like <a href="/templates/meeting-notes">meeting notes</a>.
       </p>
       <p>

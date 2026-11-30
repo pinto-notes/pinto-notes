@@ -27,9 +27,11 @@ import { AIGlyph } from "./ai-glyphs";
 export type CtaLook = "plain" | "scene" | "connect" | "note";
 const AI_TITLE = /\b(ChatGPT|Claude|Codex|Gemini|Grok|AI|KI|IA)\b/;
 export const ctaLook = (title: string): CtaLook => (AI_TITLE.test(title) ? "connect" : "scene");
-export function PostCta({ slug, position, title, children, appStoreLive = APP_STORE_LIVE, ui, path, template, look: chosen, steps }: {
+/// `macJob` (experiment B51, 30 Nov 2026): a card whose steps only a Mac can do (the Apple Notes import). Its `fine` replaces
+/// the Mac's small print, and an iPhone first reads `ios` (where the job runs), then gets the App Store and the link to send.
+export function PostCta({ slug, position, title, children, appStoreLive = APP_STORE_LIVE, ui, path, template, look: chosen, steps, macJob }: {
   slug: string; position: string; title: string; children: React.ReactNode; appStoreLive?: boolean; ui?: Ui["cta"]; path?: string; template?: string;
-  look?: CtaLook; steps?: string[];
+  look?: CtaLook; steps?: string[]; macJob?: { fine: string; ios: string };
 }) {
   const t = ui ?? EN;
   const look = chosen ?? ctaLook(title);
@@ -52,8 +54,12 @@ export function PostCta({ slug, position, title, children, appStoreLive = APP_ST
       ) : children}
       <DownloadLink className={`${s.ctaButton} pi-apple pi-not-ios`} {...cta("download_mac")}>{t.mac}</DownloadLink>
       <div className="pi pi-ios">
+        {macJob ? <p className="pi-line">{macJob.ios}</p> : null}
         {appStoreLive ? (
-          <a className={s.ctaButton} href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" {...cta("app_store")}>{t.iphone}</a>
+          <>
+            <a className={s.ctaButton} href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" {...cta("app_store")}>{t.iphone}</a>
+            {macJob ? send : null}
+          </>
         ) : (
           <>
             <p className="pi-line"><strong>{t.iphoneSoon}</strong> {t.iphoneSoonRest}</p>
@@ -65,7 +71,7 @@ export function PostCta({ slug, position, title, children, appStoreLive = APP_ST
         <p className="pi-line"><strong>{t.other}</strong> {t.otherRest}</p>
         {send}
       </div>
-      <p className={`${s.ctaFine} pi-apple pi-not-ios`}>{t.fineMac}{t.english ? ` ${t.english}` : ""}</p>
+      <p className={`${s.ctaFine} pi-apple pi-not-ios`}>{macJob?.fine ?? t.fineMac}{t.english ? ` ${t.english}` : ""}</p>
       {appStoreLive ? <p className={`${s.ctaFine} pi pi-ios`}>{t.fineIos}{t.english ? ` ${t.english}` : ""}</p> : null}
       {template ? (
         <p className={s.ctaFine}>

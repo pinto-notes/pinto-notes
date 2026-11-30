@@ -7,7 +7,9 @@ import { describe, expect, it } from "vitest";
 // the short answer. The Apple Notes help posts stay as they were, so they can be compared.
 const B1 = [
   "connect-chatgpt-to-your-notes", "connect-notes-to-grok", "apple-notes-tables",
-  "export-apple-notes-to-markdown", "notes-in-claude-code-and-codex", "obsidian-mcp",
+  "notes-in-claude-code-and-codex", "obsidian-mcp",
+  // export-apple-notes-to-markdown left B1 on 30 Nov 2026: its answer card is B51's "every note at once" card
+  // (lib/export-markdown.test.tsx), read by position "export-all".
 ];
 // Posts written or changed after B1 started carry the same card, outside the experiment.
 const LATER = ["ai-memory-with-notes", "best-notes-apps-with-mcp", "connect-notes-to-cursor", "chatgpt-prompt-library-in-notes", "connect-notes-to-gemini-cli", "chatgpt-performance-review-from-notes", "chatgpt-brain-dump-to-action-list"];
