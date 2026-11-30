@@ -692,7 +692,7 @@ export const posts: Post[] = [
     excerpt: "Apple Notes exports Markdown on its own now, one note at a time. The steps on Mac and iPhone, what to check, and what to use for all of them.",
     category: "Apple Notes",
     date: "2026-09-30",
-    updated: "2026-10-14",
+    updated: "2026-11-30",
     image: SHOTS.welcome,
     thumb: cover("blush", "export-markdown", 1600, 1000, "A notes icon with an arrow to the Markdown mark"),
     draft: false,
