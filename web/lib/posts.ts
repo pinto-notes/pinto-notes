@@ -656,7 +656,7 @@ export const posts: Post[] = [
     excerpt: "A weekly habit tracker for Apple Notes, ready to paste in. How to reset it each week, where it runs out, and a habit tracker note that keeps your streaks.",
     category: "Apple Notes",
     date: "2026-11-14",
-    updated: "2026-11-14",
+    updated: "2026-12-01",
     image: SHOTS.habitApp,
     thumb: cover("sand", "habit-tracker", 1600, 1000, "A paper card with a week of ticked squares beside a small paper flame"),
     draft: false,

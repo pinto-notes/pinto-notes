@@ -93,7 +93,8 @@ export default function Page() {
             { on: "Mac", steps: ["Format", "More", "Uncheck All"] },
           ]} /></li>
       </Steps>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-habit-tracker">a habit tracker</a>, <a href="/blog/iphone-notes-goals-template">goals for the year, week by week</a> and <a href="/blog/apple-notes-checklist-template">a daily checklist</a>.</p>
+      <p>To see which days you kept each one, use the <a href="/blog/apple-notes-habit-tracker">Apple Notes habit tracker</a> instead: a note for each week and a heading for each day, so last week&apos;s ticks stay.</p>
+      <p>More for Apple Notes: <a href="/blog/iphone-notes-goals-template">goals for the year, week by week</a> and <a href="/blog/apple-notes-checklist-template">a daily checklist</a>.</p>
     </PostPage>
   );
 }

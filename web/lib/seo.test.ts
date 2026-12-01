@@ -173,6 +173,51 @@ describe("the blog", () => {
   });
 });
 
+// Experiment B53 (1 Dec 2026, blog-growth EXPERIMENTS.md): the habit tracker post sat at about 7.5 for "habit tracker apple
+// notes" and "apple notes habit tracker". The posts that fit link in once each with the searched words, the answers page asks
+// the question with them, and the post answers that question in two sentences at the top.
+describe("links into the habit tracker post (B53)", () => {
+  const HABIT = "apple-notes-habit-tracker";
+  const FROM = [
+    "apple-notes-checklist-template", "apple-notes-75-hard-template", "apple-notes-new-year-resolution-template",
+    "iphone-notes-goals-template", "apple-notes-bullet-journal-template", "apple-notes-journal-template",
+    "apple-notes-mood-tracker", "apple-notes-templates",
+  ];
+
+  it("come once from each post that fits, with the words people search", () => {
+    for (const slug of FROM) {
+      const links = [...postSource(slug).matchAll(new RegExp(`<a href="/blog/${HABIT}">([^<]+)</a>`, "g"))].map((m) => m[1]);
+      expect(links, slug).toHaveLength(1);
+      expect(links[0], slug).toMatch(/^(Apple Notes habit tracker|habit tracker in Apple Notes)$/);
+    }
+  });
+
+  it("asks the searched question on the answers page", () => {
+    const ask = SHELVES.flatMap((s) => s.items).find((i) => i.slug === HABIT)?.ask;
+    expect(ask).toBe("Can you make a habit tracker in Apple Notes?");
+  });
+
+  it("answers the question in two sentences at the top of the post, before the template", () => {
+    const answer = /answer=\{<>[\s\S]*?<\/>\}/.exec(postSource(HABIT))?.[0] ?? "";
+    const m = /^answer=\{<>\s*<h2 id="can-you">Can you make a habit tracker in Apple Notes\?<\/h2>\s*<p>([^<]+)<\/p>\s*<Keep /.exec(answer);
+    expect(m).not.toBeNull();
+    const text = m![1].replace(/&apos;/g, "'");
+    expect(text.match(/[.!?](\s|$)/g)).toHaveLength(2);
+    expect(text).toMatch(/^Yes/);
+  });
+
+  it("names Apple's buttons and menus as Apple's guides do", () => {
+    const src = postSource(HABIT);
+    expect(src).toContain("tap the Checklist button");
+    expect(src).toContain("Automatically sort checked items in Notes settings");
+    expect(src).toContain("Settings, Apps, Notes, Sort Checked Items");
+    expect(src).toContain('steps: ["File", "Pin Note"]');
+    expect(src).toContain('steps={["File", "Duplicate Note"]}');
+    expect(src).toContain('steps: ["Format", "More", "Uncheck All"]');
+    expect(src).not.toMatch(/checklist button|Move Checked/);
+  });
+});
+
 describe("blog pages", () => {
   const all = newestFirst();
 

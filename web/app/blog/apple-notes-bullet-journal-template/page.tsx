@@ -100,6 +100,7 @@ export default function Page() {
         <li>Each day, add a heading with the date under the last day. Tick tasks as you do them, write unfinished ones under the next day and leave a → line where they were. Each evening, add a word to the mood tracker.</li>
         <li>At the end of the month, start a new note for the next one. On iPhone, make a new note and copy the key across. On a Mac, duplicate this one, then delete the old days: <MenuPath steps={["File", "Duplicate Note"]} /></li>
       </Steps>
+      <p>To tick habits every day, keep a <a href="/blog/apple-notes-habit-tracker">habit tracker in Apple Notes</a> beside it: one note a week, with a heading for each day.</p>
       <p>More for Apple Notes: <a href="/blog/apple-notes-journal-template">a journal, one entry a day</a>, <a href="/blog/apple-notes-mood-tracker">a mood tracker with energy and sleep</a> and <a href="/blog/apple-notes-daily-planner-template">a daily planner</a>.</p>
     </PostPage>
   );
