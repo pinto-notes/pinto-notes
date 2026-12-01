@@ -1,6 +1,6 @@
 import { PostCta } from "@/lib/PostCta";
 import { PostPage, postMetadata } from "@/lib/PostPage";
-import { Keep, MenuPath, PasteSteps, Steps } from "@/lib/PostParts";
+import { Keep, MenuPath, MenuPaths, PasteSteps, Steps } from "@/lib/PostParts";
 import { SideBySide } from "@/lib/SideBySide";
 
 export const dynamic = "force-static";
@@ -18,6 +18,12 @@ export const metadata = postMetadata("apple-notes-wishlist-template", { title: "
 // (public/blog/side-by-side/wishlist-pinto-*). Totals, "Still to buy for" and private-to-you: gift-ideas.app/docs/README.md.
 // The two bought ideas are saved short there ("Flower kit", "Wool socks"; Dad's size is in his sizes): the Everyone list
 // truncates its status line, and "Bought: Pressed flower kit" is cut even at 440 pt. Phone rendered at 440 pt, every line whole.
+// Experiment B52 (1 Dec 2026, blog-growth research/wishlist-deep-pass-2026-12-01.md): readers stopped at "keep track of what you
+// buy somewhere the person can't see", which never said how. "Keep the gifts a surprise" says how in Apple Notes (a second note
+// for each person, shared with everyone but them) and ends on a second card, position surprise. Sharing on iPhone: iOS 27 Share,
+// Share a Link, "People you choose can edit"; Collaborate, Manage Shared Note, Add Participant; iOS 26 Share, Collaborate;
+// support.apple.com/102462 (23 Sep 2026). Still to buy for and Given before: gift-ideas.app src/components/events.tsx,
+// src/screens/person.tsx, src/components/idea-sheet.tsx.
 
 const TEMPLATE = `# Family wishlist, Christmas 2026
 
@@ -35,18 +41,26 @@ const TEMPLATE = `# Family wishlist, Christmas 2026
 - [ ] Lavender hand cream, $18
 `;
 
+// The second note, for the givers only: who's buying what, and the tick for bought.
+const SURPRISE = `# Gifts for Emma
+
+- [ ] Pressed flower kit, $35, Dad
+- [ ] Green hoodie, size 10, $30, Grandma
+- [ ] Book 4 of her dragon series, $12
+`;
+
 const FAQ = [
   { q: "Is there a wishlist layout built into Apple Notes?", a: [
     "No. Apple Notes has no templates feature, so a wishlist template is a note you keep and copy. Use this one, with a heading per person and a price beside each wish.",
   ] },
   { q: "How do relatives add their own wishes to this note?", a: [
-    "Tap the Share button, then Collaborate, so everyone can edit the same note. Everyone needs an Apple Account, and a locked note can't be shared to edit.",
+    "On iPhone, tap the Share button, then Share a Link, and send it. Add the rest of the family with the Collaborate button, then Manage Shared Note, then Add Participant. On iOS 26 it's Share, then Collaborate. Everyone needs an Apple Account, and a locked note can't be shared to edit.",
   ] },
   { q: "Can each wish include a shop link or a photo?", a: [
     "Yes. Paste the web address after the wish to add a link. For a photo, use the Attachments button on iPhone, or Edit, Attach File on a Mac, or drag it into the note.",
   ] },
   { q: "Can I hide the bought checkmarks from the person getting the gift?", a: [
-    "No. Everyone in a shared note sees every tick. Keep the shared note for wishes, and your own list of what's bought where the family can't see it.",
+    "Not in the shared wishlist: everyone in a note sees every tick. Make a second note for each person, shared with everyone but them, and tick what's bought there.",
   ] },
   { q: "Where can I keep private gift ideas with a budget for each person?", a: [
     "Pinto Notes' free gift ideas template keeps each person's ideas and budget private to you, and shows what's bought and what's left to spend. Tell ChatGPT or Claude an idea and it saves it under that person.",
@@ -81,9 +95,32 @@ export default function Page() {
       <Steps>
         <li>Change the names and wishes to your family&apos;s. Keep each price beside its wish, and add a size where it matters.</li>
         <li>On a Mac, make a new note and paste with <MenuPath steps={["Edit", "Paste as Markdown"]} /> On iPhone, tap the Checklist button and type the wishes under each name.</li>
-        <li>Share the note so the family can add their wishes. Everyone needs an Apple Account. Tap the Share button, then Collaborate.</li>
-        <li>Keep track of what you buy somewhere the person can&apos;t see. A tick in a shared note shows to everyone, so ticking a wish tells them it&apos;s bought.</li>
+        <li>Share the note so the family can add their wishes. Everyone needs an Apple Account. On iPhone, tap the Share button, then Share a Link. On iOS 26 it&apos;s Share, then Collaborate.</li>
+        <li>Don&apos;t tick wishes in the shared note. A tick shows to everyone, so it tells the person their gift is bought. <a href="#surprise">Keep the gifts a surprise</a> shows where to tick instead.</li>
       </Steps>
+
+      <h2 id="surprise">Keep the gifts a surprise</h2>
+      <p>
+        Apple Notes shares a whole note, and everyone in it sees every line. So for each person, make a second note and share it with
+        everyone but them. Put your name beside the gift you&apos;re buying, so nobody buys it twice, and tick it once it&apos;s bought.
+      </p>
+      <Keep title="Gifts for Emma, not shared with Emma" text={SURPRISE}
+        note="On a Mac, paste it with Edit, Paste as Markdown. On iPhone, type the lines, select them and tap the Checklist button." />
+      <MenuPaths rows={[
+        { on: "Share it", steps: ["Share", "Share a Link"] },
+        { on: "Add someone", steps: ["Collaborate", "Manage Shared Note", "Add Participant"] },
+      ]} />
+      <p>
+        Those are the iPhone steps in iOS 27. Leave it on People you choose can edit, so only the people you add can open it. The first person you
+        send it to joins straight away. Add the rest with Add Participant. It&apos;s one more note for each person you buy for, and Notes
+        doesn&apos;t add up the gifts you&apos;ve ticked.
+      </p>
+      {/* Experiment B52 (1 Dec 2026): the private list again, where the Apple Notes way to keep a surprise ends. Both clicks so far
+          came after the reader had read down the page (27 Nov iPhone: the answer card at 2 min; 26 Nov Mac: the side-by-side).
+          Read by position: answer, side-by-side and surprise. */}
+      <PostCta slug="apple-notes-wishlist-template" position="surprise" look="plain" title="Rather keep one private list for everyone you buy for?">
+        <p>Pinto Notes&apos; free gift ideas keeps what you&apos;ve bought private to you. It adds up each person&apos;s budget, lists who&apos;s still to buy for, and warns you when a new idea is like a gift you gave before.</p>
+      </PostCta>
       <p>More for Apple Notes: <a href="/blog/apple-notes-checklist-template">a daily checklist</a>, <a href="/blog/apple-notes-budget-template">a budget</a>, <a href="/blog/iphone-notes-christmas-list">your own Christmas shopping list</a> and <a href="/blog/apple-notes-to-do-list-template">a to-do list</a>.</p>
     </PostPage>
   );

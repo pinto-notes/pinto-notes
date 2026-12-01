@@ -51,6 +51,9 @@ const LIVE: Record<string, string> = {
   "apple-notes-budget-template": "LiveBudget", "apple-notes-meal-planner-template": "LiveMealPlan", "apple-notes-expense-tracker": "LiveExpenses",
 };
 const CARD = E.filter((slug) => !(slug in LIVE));
+// Experiment B52 (1 Dec 2026): the wishlist post has a second card where "Keep the gifts a surprise" ends
+// (lib/wishlist-surprise.test.ts), read by position "surprise". Its answer card is the one checked here.
+const SECOND_CARD = ["apple-notes-wishlist-template"];
 // Experiment B42 (25 Nov 2026): on the templates post the side-by-side moved into the picker and follows the pick, each
 // template with its own Pinto twin (lib/apple-notes-templates.ts, lib/PintoTwin.tsx), so there's no separate side-by-side.
 const TWINS = ["apple-notes-templates"];
@@ -85,7 +88,7 @@ describe("the Apple Notes template posts (pattern E)", () => {
       const answer = /answer=\{<>[\s\S]*?<\/>\}/.exec(src)?.[0] ?? "";
       expect(answer, slug).toMatch(/<(Keep|TemplatePicker)\b/);
       if (!TWINS.includes(slug)) expect(answer, slug).toContain(`<SideBySide slug="${slug}"`);
-      expect(src.match(/<PostCta /g), slug).toHaveLength(1);
+      expect(src.match(/<PostCta /g), slug).toHaveLength(SECOND_CARD.includes(slug) ? 2 : 1);
       expect(answer, slug).toMatch(new RegExp(`<PostCta slug="${slug}" position="answer" title="[^"]+[?.]"`));
       // The template comes first, the card straight under it, then the side-by-side.
       const template = answer.search(/<(Keep|TemplatePicker)\b/);
