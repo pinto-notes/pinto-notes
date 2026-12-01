@@ -101,7 +101,8 @@ export default function Page() {
             { on: "iPhone", steps: ["Double-tap an item", "Checklist", "Uncheck All"] },
           ]} /></li>
       </Steps>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-habit-tracker">a habit tracker</a>, <a href="/blog/apple-notes-workout-log-template">a workout log</a>, <a href="/blog/iphone-notes-gym-template">a gym split</a> and <a href="/blog/apple-notes-checklist-template">a daily checklist</a>.</p>
+      <p>For habits you keep after day 75, the <a href="/blog/apple-notes-habit-tracker">Apple Notes habit tracker</a> gives each week its own note, with a heading for each day.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-workout-log-template">a workout log</a>, <a href="/blog/iphone-notes-gym-template">a gym split</a> and <a href="/blog/apple-notes-checklist-template">a daily checklist</a>.</p>
     </PostPage>
   );
 }

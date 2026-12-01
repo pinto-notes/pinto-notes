@@ -99,7 +99,8 @@ export default function Page() {
             { on: "Mac", steps: ["Format", "More", "Uncheck All"] },
           ]} /></li>
       </Steps>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-new-year-resolution-template">new year resolutions to tick each day</a>, <a href="/blog/apple-notes-habit-tracker">a habit tracker</a> and <a href="/blog/apple-notes-planner-template">a weekly planner</a>.</p>
+      <p>For habits you do every day, not a few times a week, use the <a href="/blog/apple-notes-habit-tracker">Apple Notes habit tracker</a>: one note a week, with your habits under each day.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-new-year-resolution-template">new year resolutions to tick each day</a> and <a href="/blog/apple-notes-planner-template">a weekly planner</a>.</p>
     </PostPage>
   );
 }

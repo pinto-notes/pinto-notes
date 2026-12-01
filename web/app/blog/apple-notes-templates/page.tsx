@@ -57,11 +57,12 @@ export default function Page() {
       <h2 id="how">How to use them</h2>
       <Steps>
         <li>In Notes, make a folder called Templates, with one note per template.</li>
-        <li>On a Mac, start a new note and paste with <MenuPath steps={["Edit", "Paste as Markdown"]} /> Headings and checklists come through. On iPhone, Notes pastes it as plain text, so paste it on a Mac and let it sync, or type it and tap the checklist button.</li>
+        <li>On a Mac, start a new note and paste with <MenuPath steps={["Edit", "Paste as Markdown"]} /> Headings and checklists come through. On iPhone, Notes pastes it as plain text, so paste it on a Mac and let it sync, or type it and tap the Checklist button.</li>
         <li>Leave the templates blank and fill in the copies.</li>
         <li>To use one on a Mac, select it and press Command-D: <MenuPath steps={["File", "Duplicate Note"]} /> On iPhone, copy everything in the template and paste it into a new note.</li>
       </Steps>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-to-do-list-template">a to-do list</a>, <a href="/blog/apple-notes-daily-planner-template">a daily planner</a>, <a href="/blog/apple-notes-trip-planner-template">a trip planner</a>, <a href="/blog/apple-notes-planner-template">a weekly planner</a>, <a href="/blog/apple-notes-for-school">four for school</a> and <a href="/blog/apple-notes-budget-template">a budget that adds itself up</a>.</p>
+      <p>For habits, the <a href="/blog/apple-notes-habit-tracker">Apple Notes habit tracker</a> is one note a week, with a heading for each day and your habits as a checklist under it.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-to-do-list-template">a to-do list</a>, <a href="/blog/apple-notes-daily-planner-template">a daily planner</a>, <a href="/blog/apple-notes-trip-planner-template">a trip planner</a>, <a href="/blog/apple-notes-for-school">four for school</a> and <a href="/blog/apple-notes-budget-template">a budget that adds itself up</a>.</p>
     </PostPage>
   );
 }
