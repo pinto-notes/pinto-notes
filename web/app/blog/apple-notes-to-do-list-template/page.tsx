@@ -20,6 +20,11 @@ export const metadata = postMetadata("apple-notes-to-do-list-template", { title:
 // nothing on them are left out of the note, so it shows only filled sections. Drawn by the Mac
 // app offscreen (PaneTests/HIG/BlogSnapshots.swift, appleNotesSideBySideToDo). Ticked items sink by default
 // (Pane/Editor/EditorController.swift, ChecklistSorting); the AI's moves are the template's prompt.
+// B55 (2 Dec 2026, blog-growth research/todo-list-deep-pass-2026-12-02.md): 3 of 6 entrants copied the list, 2 of them on an
+// iPhone 2 and 7 s after landing, and none read the paste note under the box. The copied panel's Pinto claims: a plain-text
+// paste on iPhone goes in as typed (Pane/Editor/MarkdownEditor.swift paste(_:): RichPaste.markdownFromPasteboard is nil for
+// plain text), a note is Markdown so "- [ ] " lines are checklist items and "## " lines headings, and ticked items sink unless
+// turned off (ChecklistSorting.on defaults to true).
 
 const TEMPLATE = `# To-do list
 
@@ -65,8 +70,15 @@ export default function Page() {
       cover={false}
       intro={<>Today&apos;s tasks, this week&apos;s and the ones that can wait, in one note.</>}
       answer={<>
+        {/* Experiment B55 (2 Dec 2026): on iPhone the panel under Copy opens once the reader has copied. Notes there pastes a
+            web Copy as plain text (B39), and Pinto Notes, whose notes are Markdown, pastes the same text as a checklist. */}
         <Keep title="To-do list for Apple Notes" text={TEMPLATE} fold={10}
-          note={<PasteSteps />} />
+          note={<PasteSteps />}
+          copied={<div className="pi-ios-only">
+            <PostCta slug="apple-notes-to-do-list-template" position="copied" look="plain" title="Copied. Want it to paste as a checklist?">
+              <p>Notes on iPhone pastes it with the # and - [ ] marks and no checkboxes. Pinto Notes pastes the same text as a to-do list with checkboxes, and ticked tasks drop to the bottom.</p>
+            </PostCta>
+          </div>} />
         {/* Experiment B39: the download card back on the first screen, under the template. */}
         <PostCta slug="apple-notes-to-do-list-template" position="answer" title="Want a to-do list that plans your week?">
           <p>In Pinto Notes&apos; free weekly planner, tell your AI what&apos;s on and it puts each task under its day. Ask, and it moves what&apos;s left to today.</p>

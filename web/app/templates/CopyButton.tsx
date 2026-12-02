@@ -24,22 +24,34 @@ export async function copyText(text: string): Promise<boolean> {
 }
 
 /// `event` names the click for website analytics (lib/posthog.ts).
+/// After the first copy the button keeps `data-copied`, so what a copy opens (a Keep's `copied` panel, lib/PostParts.tsx,
+/// shown by CSS :has()) stays open; that panel is then scrolled just into view, if it shows.
 export default function CopyButton({ text, label, done = "Copied", className, event }: { text: string; label: string; done?: string; className?: string; event?: string }) {
   const [state, setState] = useState<"idle" | "done" | "failed">("idle");
+  const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  const button = useRef<HTMLButtonElement>(null);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   // A new text (another AI's tab) starts fresh.
   useEffect(() => setState("idle"), [text]);
+  useEffect(() => {
+    if (!copied) return;
+    const panel = button.current?.closest("[data-keep]")?.querySelector<HTMLElement>("[data-copied-panel]");
+    if (!panel || !panel.getClientRects().length) return;
+    const still = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel.scrollIntoView?.({ block: "nearest", behavior: still ? "auto" : "smooth" });
+  }, [copied]);
 
   const copy = async () => {
     const ok = await copyText(text);
     setState(ok ? "done" : "failed");
+    if (ok) setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setState("idle"), 2000);
   };
 
   return (
-    <button type="button" className={className} onClick={copy} data-done={state === "done" || undefined} data-event={event}>
+    <button ref={button} type="button" className={className} onClick={copy} data-done={state === "done" || undefined} data-copied={copied || undefined} data-event={event}>
       {state === "done" ? <Check /> : <CopyGlyph />}
       <span aria-live="polite">{state === "done" ? done : state === "failed" ? "Select and copy it" : label}</span>
     </button>

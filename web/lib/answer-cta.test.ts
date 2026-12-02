@@ -53,7 +53,9 @@ const LIVE: Record<string, string> = {
 const CARD = E.filter((slug) => !(slug in LIVE));
 // Experiment B52 (1 Dec 2026): the wishlist post has a second card where "Keep the gifts a surprise" ends
 // (lib/wishlist-surprise.test.ts), read by position "surprise". Its answer card is the one checked here.
-const SECOND_CARD = ["apple-notes-wishlist-template"];
+// Experiment B55 (2 Dec 2026): the to-do list post has a second card in the panel its Copy opens on an iPhone
+// (lib/todo-copied.test.ts), read by position "copied". It comes first in the source, inside the template's Keep.
+const SECOND_CARD = ["apple-notes-wishlist-template", "apple-notes-to-do-list-template"];
 // Experiment B42 (25 Nov 2026): on the templates post the side-by-side moved into the picker and follows the pick, each
 // template with its own Pinto twin (lib/apple-notes-templates.ts, lib/PintoTwin.tsx), so there's no separate side-by-side.
 const TWINS = ["apple-notes-templates"];

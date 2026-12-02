@@ -151,6 +151,10 @@
 }
 .copy[data-done] { background: var(--amber); color: #2a1d10; }
 .copy:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+/* What a copy opens (Keep's `copied`, experiment B55): hidden until the Copy button has copied once. */
+.copied { display: none; }
+.keep:has(button[data-copied]) .copied { display: block; }
+.copied .cta { margin: 4px 0 14px; }
 @media (prefers-reduced-motion: no-preference) {
   .copy { transition: transform 0.12s ease-out, background-color 0.15s ease-out; }
   .copy:active { transform: scale(0.96); }
