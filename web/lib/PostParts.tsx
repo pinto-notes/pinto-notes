@@ -70,7 +70,10 @@ export function Banner({ src }: { src: string }) {
 /// copies the same Markdown on both.
 export const isMarkdownTemplate = (text: string) => /^(#{1,2} |- \[ \] )/m.test(text);
 
-export function Keep({ title, note, text, code = false, fold, children, copyLabel = "Copy" }: { title: string; note?: React.ReactNode; text: string; code?: boolean; fold?: number; children?: React.ReactNode; copyLabel?: string }) {
+/// `copied`: what to show once the reader has tapped Copy, straight under the Copy button (experiment B55, the to-do list
+/// post: on iPhone a web Copy pastes into Notes without checkboxes, so the moment after Copy says so). Hidden until then
+/// by CSS (the button keeps data-copied); no script of its own.
+export function Keep({ title, note, text, code = false, fold, children, copyLabel = "Copy", copied }: { title: string; note?: React.ReactNode; text: string; code?: boolean; fold?: number; children?: React.ReactNode; copyLabel?: string; copied?: React.ReactNode }) {
   const lines = text.trimEnd().split("\n").length;
   const folded = !children && !code && fold !== undefined && lines > fold + 2;
   const md = !children && !code && isMarkdownTemplate(text);
@@ -78,11 +81,12 @@ export function Keep({ title, note, text, code = false, fold, children, copyLabe
     : md ? <><pre className={`${s.plain} ${s.asMarkdown}`} tabIndex={0}>{text}</pre><NoteBlocks text={text} className={s.asNote} /></>
     : <pre className={s.plain} tabIndex={0}>{text}</pre>);
   return (
-    <div className={s.keep}>
+    <div className={s.keep} data-keep="">
       <div className={s.keepHead}>
         <p className={s.keepTitle}>{title}</p>
         <CopyButton text={text} label={copyLabel} className={s.copy} event="blog_copy_clicked" />
       </div>
+      {copied ? <div className={s.copied} data-copied-panel="">{copied}</div> : null}
       {folded ? (
         <div className={s.fold} style={{ "--fold-lines": fold } as React.CSSProperties}>
           {body}
