@@ -100,7 +100,8 @@ export default function Page() {
         <li>Turn on Automatically sort checked items in the Notes settings. In the shop, each thing you tick drops to the bottom of its aisle.</li>
         <li>Next week, duplicate the note and untick each aisle: <MenuPath steps={["Format", "More", "Uncheck All"]} /></li>
       </Steps>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-grocery-list-template">a grocery list by aisle</a>, <a href="/blog/apple-notes-recipe-template">a recipe template</a>, <a href="/blog/iphone-notes-meal-plan-template">a meal plan from the dinners you cook</a>, <a href="/blog/apple-notes-trip-planner-template">a trip planner</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
+      <p>For the things you buy every week, whatever the dinners, keep an <a href="/blog/apple-notes-grocery-list-template">Apple Notes shopping list</a> too: one note with a heading for each aisle, shared with everyone at home.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-recipe-template">a recipe template</a>, <a href="/blog/iphone-notes-meal-plan-template">a meal plan from the dinners you cook</a>, <a href="/blog/apple-notes-trip-planner-template">a trip planner</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
     </PostPage>
   );
 }

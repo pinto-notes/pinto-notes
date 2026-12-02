@@ -218,6 +218,51 @@ describe("links into the habit tracker post (B53)", () => {
   });
 });
 
+// Experiment B54 (2 Dec 2026, blog-growth EXPERIMENTS.md): the grocery list post sat at about 9.5, with "apple notes shopping
+// list" at 10.7. The posts that fit link in once each with the searched words, the answers page asks the question with them,
+// and the post answers that question in two sentences at the top.
+describe("links into the grocery list post (B54)", () => {
+  const GROCERY = "apple-notes-grocery-list-template";
+  const FROM = [
+    "apple-notes-meal-planner-template", "iphone-notes-meal-plan-template", "apple-notes-recipe-template",
+    "apple-notes-packing-list-template", "apple-notes-to-do-list-template", "apple-notes-checklist-template",
+  ];
+
+  it("come once from each post that fits, with the words people search", () => {
+    for (const slug of FROM) {
+      const links = [...postSource(slug).matchAll(new RegExp(`<a href="/blog/${GROCERY}">([^<]+)</a>`, "g"))].map((m) => m[1]);
+      expect(links, slug).toHaveLength(1);
+      expect(links[0], slug).toMatch(/^(Apple Notes shopping list|grocery list in Apple Notes)$/);
+    }
+  });
+
+  it("asks the searched question on the answers page", () => {
+    const ask = SHELVES.flatMap((s) => s.items).find((i) => i.slug === GROCERY)?.ask;
+    expect(ask).toBe("How do you make a shopping list in Apple Notes?");
+  });
+
+  it("answers the question in two sentences at the top of the post, before the template", () => {
+    const answer = /answer=\{<>[\s\S]*?<\/>\}/.exec(postSource(GROCERY))?.[0] ?? "";
+    const m = /^answer=\{<>\s*<h2 id="make-one">How do you make a shopping list in Apple Notes\?<\/h2>\s*<p>([^<]+)<\/p>\s*<Keep /.exec(answer);
+    expect(m).not.toBeNull();
+    const text = m![1].replace(/&apos;/g, "'");
+    expect(text.match(/[.!?](\s|$)/g)).toHaveLength(2);
+  });
+
+  it("names Apple's buttons and menus as Apple's guides do", () => {
+    const src = postSource(GROCERY);
+    expect(src).toContain("tap the Checklist button");
+    expect(src).toContain("Automatically sort checked items in Notes settings");
+    expect(src).toContain("Settings, Apps, Notes, Sort Checked Items");
+    expect(src).toContain('steps: ["File", "Pin Note"]');
+    expect(src).toContain('steps: ["Share", "Share a Link"]');
+    expect(src).toContain('steps: ["Collaborate", "Manage Shared Note", "Add Participant"]');
+    expect(src).toContain('steps: ["Format", "More", "Uncheck All"]');
+    expect(src).toContain('steps: ["Double-tap an item", "Checklist", "Uncheck All"]');
+    expect(src).not.toMatch(/checklist button|Move Checked|ChatGPT or Claude what/);
+  });
+});
+
 describe("blog pages", () => {
   const all = newestFirst();
 

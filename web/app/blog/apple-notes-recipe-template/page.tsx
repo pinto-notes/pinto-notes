@@ -96,7 +96,8 @@ export default function Page() {
         <li>Keep one index note, Recipe box, and link each name to its recipe: <MenuPath steps={["Edit", "Add Link"]} keys="⌘K" /></li>
       </Steps>
       <Keep title="Recipe box index for Apple Notes" text={INDEX} fold={10} />
-      <p>More for Apple Notes: <a href="/blog/apple-notes-grocery-list-template">a grocery list by aisle</a>, <a href="/blog/apple-notes-meal-planner-template">a meal planner</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
+      <p>To buy what a recipe needs, add its ingredients to a <a href="/blog/apple-notes-grocery-list-template">grocery list in Apple Notes</a>, with a heading for each aisle so you walk the shop once.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-meal-planner-template">a meal planner</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
     </PostPage>
   );
 }

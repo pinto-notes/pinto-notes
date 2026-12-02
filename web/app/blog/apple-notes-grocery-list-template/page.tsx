@@ -1,6 +1,6 @@
 import { PostCta } from "@/lib/PostCta";
 import { PostPage, postMetadata } from "@/lib/PostPage";
-import { Keep, MenuPath, PasteSteps, Steps } from "@/lib/PostParts";
+import { Keep, MenuPath, MenuPaths, PasteSteps, Steps } from "@/lib/PostParts";
 import { SideBySide } from "@/lib/SideBySide";
 
 export const dynamic = "force-static";
@@ -13,6 +13,17 @@ export const metadata = postMetadata("apple-notes-grocery-list-template", { titl
 // has a Groceries list type from iOS 17 (support.apple.com/105086), as the post said before.
 // Pinto Notes: the grocery list template's note (content/templates/grocery-list.json) with the same items in the same aisles
 // and the same two ticks, drawn by the Mac app offscreen (PaneTests/HIG/BlogSnapshots.swift, appleNotesSideBySideMore).
+// 2 December 2026, experiment B54 (top-3 push for "apple notes shopping list" and "apple notes grocery list", position about
+// 9.5): a question heading answered in two sentences at the top, links in from six posts, and the steps re-checked against
+// Apple's pages. Checklist button, Settings > Apps > Notes > Sort Checked Items: support.apple.com/102296. Mac: Notes User
+// Guide, Add lists (support.apple.com/guide/notes/apd93c815aa0: "Automatically sort checked items" in Notes settings; Format >
+// More > Uncheck All). Uncheck All on iPhone as on apple-notes-checklist-template (double-tap an item, Checklist, Uncheck All).
+// Pin Note: File > Pin Note on a Mac, touch and hold, Pin Note on iPhone (as on apple-notes-habit-tracker). Sharing on iPhone,
+// support.apple.com/102462 (23 Sep 2026): iOS 27 Share button, Share a Link, "People you choose can edit"; the first person
+// joins straight away, add more with the Collaborate button, Manage Shared Note, Add Participant; iOS 26 Share, Collaborate;
+// no collaborating on a locked note. Reminders Groceries list type from iOS 17: support.apple.com/105086 (11 Dec 2025).
+// Pinto line checked against content/templates/grocery-list.json (the prompt files each item under its aisle heading, even
+// from one long sentence).
 
 const TEMPLATE = `# Grocery list
 
@@ -46,16 +57,16 @@ const TEMPLATE = `# Grocery list
 
 const FAQ = [
   { q: "Can Apple Notes sort a grocery list?", a: [
-    "Not by aisle. Notes keeps items in the order you type them. Put a heading for each aisle and add items under the right one, and turn on Automatically sort checked items so what's in the basket drops to the bottom.",
+    "Not by aisle. Notes keeps items in the order you type them. Put a heading for each aisle and add items under the right one, and turn on sorting of checked items so what's in the basket drops to the bottom of its aisle.",
   ] },
   { q: "Notes or Reminders for groceries?", a: [
     "Reminders has a Groceries list type, from iOS 17, that sorts items into categories as you add them. Notes is better when the list sits next to a meal plan or recipes, or when you want your own aisles in your shop's order.",
   ] },
   { q: "Can my family add to the same grocery list?", a: [
-    "Yes. Share the note and let people make changes. Everyone needs an Apple Account, and a locked note can't be shared to edit. Ticks and new items show up on every phone.",
+    "Yes. On iPhone, tap the Share button, then Share a Link, and leave it on People you choose can edit. Add more people with the Collaborate button, then Manage Shared Note, then Add Participant. On iOS 26 it's Share, then Collaborate. Everyone needs an Apple Account, and a locked note can't be shared to edit. Ticks and new items show up for everyone.",
   ] },
   { q: "Is there a grocery list that sorts itself?", a: [
-    "Pinto Notes has a free grocery list template sorted by aisle. Tell ChatGPT or Claude what you need, even in one long sentence, and it files each item under its aisle.",
+    "Pinto Notes has a free grocery list template sorted by aisle. Tell your AI what you need, even in one long sentence, and it files each item under its aisle.",
   ] },
 ];
 
@@ -64,8 +75,10 @@ export default function Page() {
     <PostPage
       slug="apple-notes-grocery-list-template"
       cover={false}
-      intro={<>One list with a heading per aisle, so you walk the shop once.</>}
+      intro={<>A grocery list to paste into Apple Notes, sorted by aisle, and how to share it with everyone at home.</>}
       answer={<>
+        <h2 id="make-one">How do you make a shopping list in Apple Notes?</h2>
+        <p>Make a new note with a heading for each aisle, in the order you walk the shop, and put the things you need under each one as a checklist. Tick them off as you shop, and share the note so everyone at home can add to it.</p>
         <Keep title="Grocery list for Apple Notes" text={TEMPLATE} fold={10}
           note={<PasteSteps />} />
         {/* Experiment B39: the download card back on the first screen, under the template. */}
@@ -86,9 +99,24 @@ export default function Page() {
       <h2 id="how">How to use it</h2>
       <Steps>
         <li>Put the aisles in the order you walk your shop. Keep a word in every line: an empty checklist item doesn&apos;t survive the paste.</li>
-        <li>On a Mac, make a new note and paste with <MenuPath steps={["Edit", "Paste as Markdown"]} /> On iPhone, type the aisles and items, select the items and tap the checklist button.</li>
-        <li>Turn on Automatically sort checked items in the Notes settings. Each thing you tick drops to the bottom of its aisle.</li>
-        <li>Pin the note, and share it so everyone at home can add to it. Untick the weekly things when you&apos;re back: <MenuPath steps={["Format", "More", "Uncheck All"]} /></li>
+        <li>On a Mac, make a new note and paste with <MenuPath steps={["Edit", "Paste as Markdown"]} /> On iPhone, type the aisles and items, select the items and tap the Checklist button.</li>
+        <li>Turn on sorting, so each thing you tick drops to the bottom of its aisle. On a Mac, select Automatically sort checked items in Notes settings. On iPhone it&apos;s Settings, Apps, Notes, Sort Checked Items.</li>
+        <li>Pin the note, so the list stays at the top of your notes.
+          <MenuPaths rows={[
+            { on: "Mac", steps: ["File", "Pin Note"] },
+            { on: "iPhone", steps: ["Touch and hold the note", "Pin Note"] },
+          ]} /></li>
+        <li>Share it so everyone at home can add to it. Everyone needs an Apple Account. Share a link and leave it on People you choose can edit. The first person you send it to joins straight away, and you add the rest yourself.
+          <MenuPaths rows={[
+            { on: "Share it", steps: ["Share", "Share a Link"] },
+            { on: "Add someone", steps: ["Collaborate", "Manage Shared Note", "Add Participant"] },
+          ]} />
+          Those are the iPhone steps in iOS 27. On iOS 26 it&apos;s Share, then Collaborate.</li>
+        <li>Untick the weekly things when you&apos;re back from the shop.
+          <MenuPaths rows={[
+            { on: "Mac", steps: ["Format", "More", "Uncheck All"] },
+            { on: "iPhone", steps: ["Double-tap an item", "Checklist", "Uncheck All"] },
+          ]} /></li>
       </Steps>
       <p>More for Apple Notes: <a href="/blog/apple-notes-meal-planner-template">a meal planner</a>, <a href="/blog/iphone-notes-meal-plan-template">a meal plan from the dinners you cook</a>, <a href="/blog/apple-notes-recipe-template">a recipe template</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
     </PostPage>
