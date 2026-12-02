@@ -92,6 +92,7 @@ export default function Page() {
           ]} /></li>
       </Steps>
       <p>To keep each day&apos;s ticks instead of clearing them, use a <a href="/blog/apple-notes-habit-tracker">habit tracker in Apple Notes</a>: one note a week, with a heading for each day.</p>
+      <p>For the weekly shop, use a <a href="/blog/apple-notes-grocery-list-template">grocery list in Apple Notes</a>: the same checklists, with a heading for each aisle.</p>
       <p>More for Apple Notes: <a href="/blog/apple-notes-to-do-list-template">a to-do list</a>, <a href="/blog/apple-notes-packing-list-template">a packing list</a>, <a href="/blog/apple-notes-new-year-resolution-template">new year resolutions</a> and <a href="/blog/apple-notes-wishlist-template">a family wishlist</a>.</p>
     </PostPage>
   );

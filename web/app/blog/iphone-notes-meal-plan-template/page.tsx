@@ -108,7 +108,8 @@ export default function Page() {
             { on: "Mac", steps: ["Format", "More", "Uncheck All"] },
           ]} /></li>
       </Steps>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-meal-planner-template">a full week with the grocery list by aisle</a>, <a href="/blog/apple-notes-grocery-list-template">a grocery list by aisle</a> and <a href="/blog/apple-notes-recipe-template">a recipe template</a>.</p>
+      <p>For a bigger shop, the <a href="/blog/apple-notes-grocery-list-template">grocery list in Apple Notes</a> puts a heading over each aisle, so you walk the shop once.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-meal-planner-template">a full week with the grocery list by aisle</a> and <a href="/blog/apple-notes-recipe-template">a recipe template</a>.</p>
     </PostPage>
   );
 }
