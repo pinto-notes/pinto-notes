@@ -102,7 +102,8 @@ export default function Page() {
           ]} /></li>
       </Steps>
       <p>For habits you keep after day 75, the <a href="/blog/apple-notes-habit-tracker">Apple Notes habit tracker</a> gives each week its own note, with a heading for each day.</p>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-workout-log-template">a workout log</a>, <a href="/blog/iphone-notes-gym-template">a gym split</a> and <a href="/blog/apple-notes-checklist-template">a daily checklist</a>.</p>
+      <p>For a shorter daily routine, a <a href="/blog/apple-notes-checklist-template">checklist in Apple Notes</a> is one note you untick each morning.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-workout-log-template">a workout log</a> and <a href="/blog/iphone-notes-gym-template">a gym split</a>.</p>
     </PostPage>
   );
 }

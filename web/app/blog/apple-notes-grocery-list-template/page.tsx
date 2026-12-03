@@ -118,6 +118,7 @@ export default function Page() {
             { on: "iPhone", steps: ["Double-tap an item", "Checklist", "Uncheck All"] },
           ]} /></li>
       </Steps>
+      <p>If you&apos;ve never made one, here&apos;s how to <a href="/blog/apple-notes-checklist-template">make a checklist in Notes</a> on iPhone and Mac.</p>
       <p>More for Apple Notes: <a href="/blog/apple-notes-meal-planner-template">a meal planner</a>, <a href="/blog/iphone-notes-meal-plan-template">a meal plan from the dinners you cook</a>, <a href="/blog/apple-notes-recipe-template">a recipe template</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
     </PostPage>
   );

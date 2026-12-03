@@ -97,12 +97,13 @@ export default function Page() {
       <h2 id="how">How to use it</h2>
       <Steps>
         <li>Change the tasks to yours. Keep a word in every line: an empty checklist item doesn&apos;t survive the paste.</li>
-        <li>On a Mac, make a new note and paste with <MenuPath steps={["Edit", "Paste as Markdown"]} /> On iPhone, type the tasks, select them and tap the checklist button.</li>
+        <li>On a Mac, make a new note and paste with <MenuPath steps={["Edit", "Paste as Markdown"]} /> On iPhone, type the tasks, select them and tap the Checklist button.</li>
         <li>Turn on sorting so done tasks drop to the bottom. On iPhone it&apos;s Settings, Apps, Notes, Sort Checked Items. On a Mac, Notes asks the first time you tick something.</li>
         <li>Pin the note so it stays on top of the list. On iPhone, swipe right on it and tap the pin. On a Mac: <MenuPath steps={["File", "Pin Note"]} /></li>
       </Steps>
       <p>Keep the shopping in a note of its own: an <a href="/blog/apple-notes-grocery-list-template">Apple Notes shopping list</a> has a heading for each aisle, and everyone at home can add to it.</p>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-planner-template">a weekly planner</a>, <a href="/blog/apple-notes-packing-list-template">a packing list</a>, <a href="/blog/apple-notes-checklist-template">a daily checklist</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
+      <p>For the things you do every day, here&apos;s how to <a href="/blog/apple-notes-checklist-template">make a checklist in Notes</a> on iPhone and Mac, with a daily one you untick each morning.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-planner-template">a weekly planner</a>, <a href="/blog/apple-notes-packing-list-template">a packing list</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
     </PostPage>
   );
 }

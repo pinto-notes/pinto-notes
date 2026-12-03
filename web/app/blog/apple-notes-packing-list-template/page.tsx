@@ -101,7 +101,8 @@ export default function Page() {
         <li>Keep the note. Before the next trip, untick everything at once: <MenuPath steps={["Format", "More", "Uncheck All"]} /></li>
       </Steps>
       <p>For the shop before you leave, an <a href="/blog/apple-notes-grocery-list-template">Apple Notes shopping list</a> works the same way: a heading for each aisle and the things as a checklist.</p>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-trip-planner-template">a trip planner</a>, <a href="/blog/iphone-notes-travel-itinerary-template">a travel itinerary</a>, <a href="/blog/apple-notes-to-do-list-template">a to-do list</a>, <a href="/blog/apple-notes-checklist-template">a daily checklist</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
+      <p>New to lists in Notes? Here&apos;s how to <a href="/blog/apple-notes-checklist-template">make a checklist in Notes</a> on iPhone and Mac, and how to untick it all for the next trip.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-trip-planner-template">a trip planner</a>, <a href="/blog/iphone-notes-travel-itinerary-template">a travel itinerary</a>, <a href="/blog/apple-notes-to-do-list-template">a to-do list</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
     </PostPage>
   );
 }

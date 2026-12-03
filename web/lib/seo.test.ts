@@ -263,6 +263,55 @@ describe("links into the grocery list post (B54)", () => {
   });
 });
 
+// Experiment B56 (3 Dec 2026, blog-growth EXPERIMENTS.md): the checklist post sat at about 9.8, and its searchers ask how to
+// make a checklist in Notes ("apple notes checklist", "how to make a checklist in notes"). The posts that fit link in once
+// each with the searched words, the answers page asks the question, and the post answers it in two sentences at the top.
+describe("links into the checklist post (B56)", () => {
+  const CHECKLIST = "apple-notes-checklist-template";
+  const FROM = [
+    "apple-notes-to-do-list-template", "apple-notes-packing-list-template", "apple-notes-grocery-list-template",
+    "apple-notes-habit-tracker", "apple-notes-daily-planner-template", "apple-notes-75-hard-template",
+  ];
+
+  it("come once from each post that fits, with the words people search, in a sentence of their own", () => {
+    for (const slug of FROM) {
+      const src = postSource(slug);
+      const links = [...src.matchAll(new RegExp(`<a href="/blog/${CHECKLIST}">([^<]+)</a>`, "g"))].map((m) => m[1]);
+      expect(links, slug).toHaveLength(1);
+      expect(links[0], slug).toMatch(/^(checklist in Apple Notes|make a checklist in Notes)$/);
+      const line = src.split("\n").find((l) => l.includes(`/blog/${CHECKLIST}"`)) ?? "";
+      expect(line, slug).not.toContain("More for Apple Notes");
+    }
+  });
+
+  it("asks the searched question on the answers page", () => {
+    const ask = SHELVES.flatMap((s) => s.items).find((i) => i.slug === CHECKLIST)?.ask;
+    expect(ask).toBe("How do you make a checklist in Apple Notes?");
+  });
+
+  it("answers the question in two sentences at the top of the post, before the template", () => {
+    const answer = /answer=\{<>[\s\S]*?<\/>\}/.exec(postSource(CHECKLIST))?.[0] ?? "";
+    const m = /^answer=\{<>\s*<h2 id="make-one">How do you make a checklist in Apple Notes\?<\/h2>\s*<p>([^<]+)<\/p>\s*<Keep /.exec(answer);
+    expect(m).not.toBeNull();
+    const text = m![1].replace(/&apos;/g, "'");
+    expect(text.match(/[.!?](\s|$)/g)).toHaveLength(2);
+    expect(text).toContain("tap the Checklist button");
+    expect(text).toContain("choose Format, Checklist, or press Shift-Command-L");
+  });
+
+  it("names Apple's buttons, menus and settings as Apple does, with nothing unconfirmed", () => {
+    const src = postSource(CHECKLIST);
+    expect(src).toContain("tap the Checklist button");
+    expect(src).toContain("select Automatically sort checked items in Notes settings");
+    expect(src).toContain("Settings, Apps, Notes, Sort Checked Items");
+    expect(src).toContain("Format, More, Move Checked to Bottom");
+    expect(src).toContain('steps: ["Format", "More", "Uncheck All"]');
+    expect(src).toContain('steps: ["Double-tap an item", "Checklist", "Uncheck All"]');
+    const page = src.replace(/^\s*\/\/.*$/gm, "");
+    expect(page).not.toMatch(/checklist button|Move Checked Items|Notes asks the first time|ChatGPT or Claude/);
+  });
+});
+
 describe("blog pages", () => {
   const all = newestFirst();
 
