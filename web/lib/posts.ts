@@ -452,7 +452,7 @@ export const posts: Post[] = [
     excerpt: "A daily checklist for Apple Notes with morning and evening lists, ready to paste in. Sort ticked items to the bottom, untick it all each morning, and the steps for iPhone and Mac.",
     category: "Apple Notes",
     date: "2026-11-25",
-    updated: "2026-11-25",
+    updated: "2026-12-03",
     image: { src: "/blog/side-by-side/checklist-pinto-mac.webp", alt: "The Pinto Notes habit tracker on a Mac: six daily habits with the three morning ones done today, this week as dots, and 14 of 18 since Monday.", width: 1600, height: 1048, window: false, title: "Habit tracker" },
     thumb: cover("seafoam", "checklist-template", 1600, 1000, "A paper checklist card with three ticked rows, a vitamin bottle, a glass of water and an alarm clock"),
     draft: false,

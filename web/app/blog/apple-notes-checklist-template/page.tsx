@@ -24,6 +24,16 @@ export const metadata = postMetadata("apple-notes-checklist-template", { title: 
 // Pinto Notes: content/templates/habit-tracker.app rendered with scripts/page-render with the same six things as habits on
 // Wednesday 25 November, started 9 November (public/blog/side-by-side/checklist-pinto-*). Each day starts unticked and the
 // streaks carry on (habit-tracker.app/docs/README.md).
+// 3 December 2026, experiment B56 (top-3 push for "apple notes checklist", "notes app checklist", "how to make a checklist
+// in notes", position about 9.8): the question as a heading answered in two sentences at the top, links in from six posts
+// with the searched words, and the steps re-checked. iPhone: support.apple.com/102296 ("Tap the Checklist button", each
+// Return adds an item; Settings > Apps > Notes > Sort Checked Items, Manually or Automatically). Mac: Notes User Guide, Add
+// lists (macOS 27 guide: "Click the Checklist button"; Format > More > Check All or Uncheck All; Command-click checks or
+// unchecks all; "Automatically sort checked items" in Notes settings) and Keyboard shortcuts ("Apply Checklist format",
+// Shift-Command-L). The menu and settings names were read from Notes.app on macOS 27.2 (26B123): MainMenu.nib has Format >
+// Checklist and Format > More > Check All, Uncheck All, Move Checked to Bottom, Delete Checked; the Settings storyboard has
+// "Automatically sort checked items". Nothing about the Mac asking to sort on the first tick could be confirmed, so the post
+// no longer says it. Pinto lines re-checked against habit-tracker.app/docs/README.md (Pinto's template project.json).
 
 const TEMPLATE = `# Daily checklist
 
@@ -49,10 +59,10 @@ const FAQ = [
     "Checklists need iCloud notes or notes stored on your device. Notes in an account from another provider, such as Gmail, can't have them. Use a note in iCloud, or one stored on your iPhone or Mac.",
   ] },
   { q: "How do I keep completed items at the bottom of each list?", a: [
-    "On iPhone, go to Settings, Apps, Notes, Sort Checked Items and choose Automatically. On a Mac, turn on Automatically sort checked items in Notes settings. Notes also asks the first time you tick something.",
+    "On iPhone, go to Settings, Apps, Notes, Sort Checked Items and choose Automatically. On a Mac, select Automatically sort checked items in Notes settings. To sort one list just once on a Mac, choose Format, More, Move Checked to Bottom.",
   ] },
   { q: "Can my daily ticks start empty while I keep my streaks?", a: [
-    "Pinto Notes' free habit tracker starts each day with nothing ticked and counts each habit's streak. Tick in the app, or tell ChatGPT or Claude what you did and it ticks the day for you.",
+    "Pinto Notes' free habit tracker starts each day with nothing ticked and counts each habit's streak. Tick in the app, or tell your AI what you did and it ticks the day for you.",
   ] },
 ];
 
@@ -63,6 +73,8 @@ export default function Page() {
       cover={false}
       intro={<>Apple Notes has no checklist templates, so this is a daily note you keep and untick each morning.</>}
       answer={<>
+        <h2 id="make-one">How do you make a checklist in Apple Notes?</h2>
+        <p>On iPhone, open a note and tap the Checklist button, then type an item and tap Return for the next one. On a Mac, click the Checklist button, choose Format, Checklist, or press Shift-Command-L.</p>
         <Keep title="Daily checklist for Apple Notes" text={TEMPLATE} fold={10}
           note={<PasteSteps />} />
         {/* Experiment B41: the download card on the first screen, under the template, as on every template post (B39). */}
@@ -84,7 +96,7 @@ export default function Page() {
       <Steps>
         <li>Change the items to your morning and evening. Keep a word in every line: an empty checklist item doesn&apos;t survive the paste.</li>
         <li>On a Mac, make a new note and paste with <MenuPath steps={["Edit", "Paste as Markdown"]} /> On iPhone, tap the Checklist button and type the items. Each Return adds another one.</li>
-        <li>Turn on sorting, so ticked items drop to the bottom of their list. On iPhone it&apos;s Settings, Apps, Notes, Sort Checked Items. On a Mac, Notes asks the first time you tick something.</li>
+        <li>Turn on sorting, so ticked items drop to the bottom of their list. On a Mac, select Automatically sort checked items in Notes settings. On iPhone it&apos;s Settings, Apps, Notes, Sort Checked Items.</li>
         <li>Keep the note, and untick everything each morning. Notes never does it for you.
           <MenuPaths rows={[
             { on: "Mac", steps: ["Format", "More", "Uncheck All"] },

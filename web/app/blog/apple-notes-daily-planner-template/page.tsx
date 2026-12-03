@@ -84,10 +84,11 @@ export default function Page() {
       <h2 id="how">How to use it</h2>
       <Steps>
         <li>Change the tasks and times to yours. Keep a word in every line: an empty checklist item doesn&apos;t survive the paste.</li>
-        <li>On a Mac, make a new note and paste with <MenuPath steps={["Edit", "Paste as Markdown"]} /> On iPhone, type the tasks, select them and tap the checklist button.</li>
+        <li>On a Mac, make a new note and paste with <MenuPath steps={["Edit", "Paste as Markdown"]} /> On iPhone, type the tasks, select them and tap the Checklist button.</li>
         <li>Tick tasks as you go. To sort done ones to the bottom on iPhone, go to Settings, Apps, Notes, Sort Checked Items. On a Mac, Notes asks the first time you tick something.</li>
         <li>Each morning, clear the done tasks and move Tomorrow&apos;s up. Click in a list and choose <MenuPath steps={["Format", "More", "Delete Checked"]} /></li>
       </Steps>
+      <p>For the things you do every day, keep a <a href="/blog/apple-notes-checklist-template">checklist in Apple Notes</a> and untick it each morning.</p>
       <p>More for Apple Notes: <a href="/blog/apple-notes-planner-template">a weekly planner</a>, <a href="/blog/apple-notes-to-do-list-template">a to-do list</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
     </PostPage>
   );
