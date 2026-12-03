@@ -13,6 +13,12 @@ export const metadata = postMetadata("apple-notes-planner-template", { title: "A
 // File, Duplicate Note and Format, More, Uncheck All are from earlier posts tried on macOS 27, as the post said before.
 // Pinto Notes: the weekly planner template's note (content/templates/weekly-planner.json) with the same tasks under the same
 // days and the same four ticks, drawn by the Mac app offscreen (PaneTests/HIG/BlogSnapshots.swift, appleNotesSideBySideMore).
+// Experiment B57 (3 Dec 2026, blog-growth research/planner-deep-pass-2026-12-03.md): 0 of 7 entrants in 28 days copied or
+// clicked a card, and the readers who stayed went looking for Pinto's templates. The post now sells today's note, which needs no
+// AI: the calendar button beside New Note (iPhone), at the top of the sidebar or File, Today's Note, Command-T (Mac) opens a
+// note titled with the date, started from the note picked in Settings, Today's note, Template, in a folder named Daily
+// (Pane/Model/DailyNotes.swift, Pane/Views/ComposeButton.swift; in the apps since 1.4). The AI moves what's left to Monday
+// when told it's a new week (content/templates/weekly-planner.json's prompt), not by itself on Sunday.
 
 const WEEKLY = `# Weekly planner
 
@@ -80,7 +86,7 @@ const FAQ = [
     "Yes. Type the headings and tasks, select the tasks and tap the checklist button. Paste as Markdown is on the Mac, so the quickest way is to paste the template on a Mac and let the note sync to your iPhone.",
   ] },
   { q: "Is there a planner app that works like Apple Notes?", a: [
-    "Pinto Notes looks and works like Apple Notes and has a free weekly planner template. Tell ChatGPT or Claude what's on this week and it puts each task under its day and keeps your top three.",
+    "Pinto Notes looks and works like Apple Notes. Its calendar button opens today's note, a new note titled with the date and started from a planner note you pick. Its free weekly planner template also works with your AI: tell it what's on this week and it puts each task under its day and keeps your top three.",
   ] },
 ];
 
@@ -93,14 +99,14 @@ export default function Page() {
       answer={<>
         <Keep title="Weekly planner for Apple Notes" text={WEEKLY} fold={10}
           note={<PasteSteps />} />
-        {/* Experiment B39: the download card back on the first screen, under the template. */}
-        <PostCta slug="apple-notes-planner-template" position="answer" title="Want a week that plans itself?">
-          <p>Tell your AI what&apos;s on and Pinto Notes&apos; free weekly planner puts each task under its day. On Sunday it moves what&apos;s left to Monday.</p>
+        {/* Experiment B39: the download card back on the first screen, under the template. B57: it sells today's note. */}
+        <PostCta slug="apple-notes-planner-template" position="answer" title="Want each day's planner page in one tap?">
+          <p>In Pinto Notes, the calendar button opens today&apos;s note, titled with the date and started from your planner. No copying a note each morning.</p>
         </PostCta>
         <SideBySide slug="apple-notes-planner-template"
           apple={{ src: "/blog/side-by-side/planner-template-apple-notes", width: 578, height: 1591, line: "Holds the week. You move what's left to next week by hand.",
             alt: "The weekly planner template in Apple Notes on macOS 27: top three, Monday to Sunday and Later as checklists, with four tasks ticked." }}
-          pinto={{ frame: false, title: "The same week in Pinto Notes", line: "Tell your AI what's on and it puts each task under its day. On Sunday it moves what's left to Monday.",
+          pinto={{ frame: false, title: "The same week in Pinto Notes", line: "Tell your AI what's on and it puts each task under its day. Say it's a new week and it moves what's left to Monday.",
             alt: "The same week in the Pinto Notes weekly planner template: the same top three and tasks under the same days, with the same four ticked.",
             phone: { src: "/blog/side-by-side/weekly-planner-pinto-phone", width: 780, height: 1600 },
             desk: { src: "/blog/side-by-side/weekly-planner-pinto-mac", width: 1520, height: 1208 },
@@ -117,6 +123,25 @@ export default function Page() {
       </Steps>
       <p>Rather plan one day at a time? Paste this one the same way, or use the <a href="/blog/apple-notes-daily-planner-template">fuller daily planner</a>.</p>
       <Keep title="Daily planner for Apple Notes" text={DAILY} fold={10} />
+
+      <h2 id="today">A new planner page every day, in Pinto Notes</h2>
+      <p>
+        In Apple Notes you copy the planner note each time you start a new day or week. Pinto Notes has a button for it. Today&apos;s
+        note is a new note titled with the date, started from a planner note you pick. Tap it again the same day and that note opens.
+      </p>
+      <Steps>
+        <li>In Pinto Notes, make a new note and paste the daily planner above. Its - [ ] lines become checkboxes.</li>
+        <li>Open Settings, Today&apos;s note, and choose that note as the Template.</li>
+        <li>Each day, tap the calendar button next to New Note. On a Mac it&apos;s at the top of the sidebar, or press Command-T.</li>
+      </Steps>
+      <p>
+        Each day&apos;s note goes in a folder named Daily, so last week&apos;s days are still there to look back on. In the same
+        settings, Pinto Notes can open on today&apos;s note when it starts.
+      </p>
+      {/* Experiment B57 (3 Dec 2026): the download again where the today's note steps end. Read by position: answer, side-by-side and today. */}
+      <PostCta slug="apple-notes-planner-template" position="today" look="plain" title="Want a new planner page each day, ready to fill?">
+        <p>Pinto Notes is free. Paste the daily planner once, pick it in Settings, and each new day starts from it.</p>
+      </PostCta>
       <p>More for Apple Notes: <a href="/blog/apple-notes-to-do-list-template">a simple to-do list</a>, <a href="/blog/apple-notes-meeting-notes-template">meeting notes with action items</a>, <a href="/blog/apple-notes-habit-tracker">a habit tracker</a>, <a href="/blog/iphone-notes-goals-template">goals with weekly steps</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
     </PostPage>
   );
