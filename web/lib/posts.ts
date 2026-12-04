@@ -740,7 +740,7 @@ export const posts: Post[] = [
     excerpt: "For developers and curious people: the address, how an AI app signs in and gets approved, and every tool it can call.",
     category: "Guides",
     date: "2026-09-30",
-    updated: "2026-10-02",
+    updated: "2026-12-04",
     image: SHOTS.consent,
     thumb: cover("butter", "app-mcp-server", 1600, 1000, "Connect an AI in Pinto Notes on a Mac, with ChatGPT and Claude Code connected, on a painted orchard"),
     draft: false,

@@ -1,14 +1,20 @@
 import { Figure } from "@/lib/blog";
 import { PostPage, postMetadata } from "@/lib/PostPage";
-import { PostFigure } from "@/lib/PostParts";
+import { Answer, PostFigure } from "@/lib/PostParts";
+import { PostCta } from "@/lib/PostCta";
 import { SHOTS } from "@/lib/posts";
-import { CLAUDE_DIRECTORY_URL, MCP_URL, OLD_MCP_URL_STAYS } from "@/lib/facts";
+import { CHATGPT_PLUGIN_URL, CLAUDE_DIRECTORY_URL, MCP_URL, OLD_MCP_URL_STAYS } from "@/lib/facts";
 import { MCP_TOOLS, type McpTool } from "@/lib/mcp-tools";
 import { AGENT_INSTALLS } from "@/lib/agent-installs";
 
 export const dynamic = "force-static";
 export const metadata = postMetadata("mcp-server", { title: "Pinto Notes MCP server: address, sign-in and tools" });
 
+// Experiment B59 (4 Dec 2026, blog-growth/EXPERIMENTS.md): most readers arrive from an MCP directory listing whose
+// website link is this page (server.json, the plugins, the server card), on a desktop and often not a Mac. The page
+// opened on a launch picture and the address, and said connecting needs the app and a number typed on a Mac. Connecting
+// is in the browser since 17 Nov 2026 (lib/connect-browser.ts, sign up included), so the answer now gives the three steps
+// first, then the download card: the app is where you read what your AI wrote. Read by position "answer".
 const KIND: Record<McpTool["kind"], string> = { read: "reads", write: "changes", destructive: "changes; can remove or replace" };
 
 export default function Page() {
@@ -16,6 +22,28 @@ export default function Page() {
     <PostPage
       slug="mcp-server"
       intro={<>Pinto Notes, the notes app for iPhone and Mac, has a remote MCP server built in. This page is for developers and anyone curious how it works: the address, how an AI app signs in and gets approved, and every tool it can call.</>}
+      answer={
+        <Answer jump={[
+          { href: "#install", label: "Install in your AI tool" },
+          { href: "#access", label: "How access works" },
+          { href: "#tools", label: "Tools" },
+        ]}>
+          <p className="label"><strong>Connect it in three steps</strong></p>
+          <ol>
+            <li>Add <code>{MCP_URL}</code> to your AI as a remote MCP server or custom connector.</li>
+            <li>Your browser opens pintonotes.com/connect. Sign in there, or sign up with an email code, Google or Apple.</li>
+            <li>Choose Allow. Your AI can now search, read, write and edit your notes.</li>
+          </ol>
+          <p>
+            Also listed: <a href={CLAUDE_DIRECTORY_URL} rel="noopener">Claude&apos;s connector directory</a> and{" "}
+            <a href={CHATGPT_PLUGIN_URL} rel="noopener">the Pinto Notes plugin in ChatGPT</a>.
+          </p>
+          <p>Connecting needs no app, so it works from any computer. You read the notes, and each change your AI makes, in Pinto Notes on iPhone or Mac.</p>
+          <PostCta slug="mcp-server" position="answer" title="See every change your AI makes, with Undo.">
+            <p>Pinto Notes on your Mac or iPhone marks what your AI changed in a note, with Undo, and keeps the version before it. Free.</p>
+          </PostCta>
+        </Answer>
+      }
       hero={<PostFigure priority src="/blog/news/anthropic-mcp-announcement" width={1600} height={900} maxWidth={800}
         alt="Anthropic's illustration for the launch of the Model Context Protocol: white paper-cut shapes on a terracotta background, joined by a black line to a single white circle."
         caption="MCP, the open standard Anthropic launched in 2024, which ChatGPT, Claude and the rest now use to reach other apps. Image: Anthropic." />}
@@ -32,7 +60,7 @@ export default function Page() {
         <li>Server name: <code>pinto-notes</code>. It sends instructions on <code>initialize</code> that tell the model how the notes are laid out.</li>
       </ul>
 
-      <h2>How access works</h2>
+      <h2 id="access">How access works</h2>
       <p>There are two ways in. Both need a Pinto Notes account, and both are approved by the person.</p>
       <p className="label"><strong>Sign in with OAuth (ChatGPT, Claude and other apps)</strong></p>
       <ol>
@@ -40,10 +68,10 @@ export default function Page() {
         <li>The client registers itself (dynamic client registration) and starts OAuth 2.1 with PKCE (S256). Scopes are <code>notes:read</code> and <code>notes:write</code>.</li>
         <li>The authorization server metadata is at the address above plus <code>/.well-known/oauth-authorization-server</code>.</li>
         <li>
-          The authorization step opens <code>pintonotes.com/connect</code>. The person signs in there (email and password, or Sign in
-          with Apple), and the page shows a two-digit number. Pinto Notes on their Mac asks &ldquo;Allow [app] to use your
-          notes?&rdquo; and where access goes; they type the number, then choose Allow. With no device
-          nearby, they can approve on the page with their recovery key, if they saved one.
+          The authorization step opens <code>pintonotes.com/connect</code>. The person signs in there, or signs up, with an email
+          code, Google or Apple. The page says who is asking and what is shared, and they choose Allow. No
+          app or device is needed. An account with Advanced protection keeps its key on its devices only, so it approves in Pinto
+          Notes on iPhone or Mac instead, or on the page with its recovery key.
         </li>
         <li>The client gets an access token (valid for an hour) and a refresh token. The tokens only open this server.</li>
       </ol>
@@ -75,7 +103,7 @@ export default function Page() {
         <li>Deleted notes go to Recently Deleted for 30 days and can be brought back with <code>restore</code>.</li>
               </ul>
 
-      <h2>Tools</h2>
+      <h2 id="tools">Tools</h2>
       <PostFigure src="/blog/news/openai-chatgpt-mcp-request-diagram" width={1000} height={480} maxWidth={600}
         alt="OpenAI's diagram of an MCP request: ChatGPT asks what the status of ticket 123 is, the question passes through an MCP server to a ticketing system, and ChatGPT answers that ticket 123 is open."
         caption="What a tool call is, in OpenAI's own diagram. With Pinto Notes, the system on the right is your notes. Image: OpenAI." />
@@ -117,8 +145,7 @@ export default function Page() {
       <h2 id="install">Install in your AI tool</h2>
       <p>
         Each of these adds the address above. The first time the tool connects, your browser opens pintonotes.com/connect: sign in
-        there, then approve on your Mac by typing the number the page shows, and choose Allow. You need the free app and an
-        account.
+        there, or sign up, and choose Allow. The app isn&apos;t needed to connect; it&apos;s where you read the notes.
       </p>
       <PostFigure src="/blog/news/anthropic-claude-code-terminal" width={920} height={920} maxWidth={400}
         alt="Claude Code's welcome screen in a terminal window on an orange background, with an empty prompt waiting for input."
