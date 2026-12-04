@@ -312,6 +312,63 @@ describe("links into the checklist post (B56)", () => {
   });
 });
 
+// Experiment B58 (4 Dec 2026, blog-growth EXPERIMENTS.md): the packing list post sat at about 9.9 for "apple notes packing
+// list (template)" and "iphone notes packing list". The posts that fit link in once each with the searched words, the
+// answers page asks the question, and the post answers it in two sentences at the top.
+describe("links into the packing list post (B58)", () => {
+  const PACKING = "apple-notes-packing-list-template";
+  const FROM = [
+    "apple-notes-trip-planner-template", "iphone-notes-travel-itinerary-template", "apple-notes-checklist-template",
+    "apple-notes-wishlist-template", "iphone-notes-christmas-list", "apple-notes-grocery-list-template",
+  ];
+
+  it("come once from each post that fits, with the words people search, in a sentence of their own", () => {
+    for (const slug of FROM) {
+      const src = postSource(slug);
+      const links = [...src.matchAll(new RegExp(`<a href="/blog/${PACKING}">([^<]+)</a>`, "g"))].map((m) => m[1]);
+      expect(links, slug).toHaveLength(1);
+      expect(links[0], slug).toMatch(/^(Apple Notes packing list|packing list in Apple Notes)$/);
+      const line = src.split("\n").find((l) => l.includes(`/blog/${PACKING}"`)) ?? "";
+      expect(line, slug).not.toContain("More for Apple Notes");
+    }
+  });
+
+  it("leaves the templates hub alone", () => {
+    expect(postSource("apple-notes-templates")).not.toMatch(/packing list in Apple Notes|Apple Notes packing list<\/a>/);
+  });
+
+  it("asks the searched question on the answers page", () => {
+    const ask = SHELVES.flatMap((s) => s.items).find((i) => i.slug === PACKING)?.ask;
+    expect(ask).toBe("How do you make a packing list in Apple Notes?");
+  });
+
+  it("answers the question in two sentences at the top of the post, before the template", () => {
+    const answer = /answer=\{<>[\s\S]*?<\/>\}/.exec(postSource(PACKING))?.[0] ?? "";
+    const m = /^answer=\{<>\s*<h2 id="make-one">How do you make a packing list in Apple Notes\?<\/h2>\s*<p>([^<]+)<\/p>\s*<Keep /.exec(answer);
+    expect(m).not.toBeNull();
+    const text = m![1].replace(/&apos;/g, "'");
+    expect(text.match(/[.!?](\s|$)/g)).toHaveLength(2);
+    expect(text).toContain("checklist");
+    expect(text).toContain("Uncheck All");
+  });
+
+  it("names Apple's buttons, menus and settings as Apple does, with nothing unconfirmed", () => {
+    const src = postSource(PACKING);
+    expect(src).toContain("tap the Checklist button");
+    expect(src).toContain("click the Checklist button");
+    expect(src).toContain("select Automatically sort checked items in Notes settings");
+    expect(src).toContain("Settings, Apps, Notes, Sort Checked Items");
+    expect(src).toContain("Format, More, Move Checked to Bottom");
+    expect(src).toContain('steps: ["File", "Pin Note"]');
+    expect(src).toContain('steps: ["Format", "More", "Uncheck All"]');
+    expect(src).toContain('steps: ["Double-tap an item", "Checklist", "Uncheck All"]');
+    expect(src).toContain("then Share a Link");
+    expect(src).toContain("Manage Shared Note, then Add Participant");
+    const page = src.replace(/^\s*\/\/.*$/gm, "");
+    expect(page).not.toMatch(/checklist button|Move Checked Items|Notes asks the first time|ChatGPT or Claude|Share button, then Collaborate/);
+  });
+});
+
 describe("blog pages", () => {
   const all = newestFirst();
 

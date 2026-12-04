@@ -90,6 +90,7 @@ export default function Page() {
           ]} /></li>
         <li>Tick each gift when you buy it. With sorting on, bought gifts drop to the bottom of each person&apos;s list. On iPhone it&apos;s Settings, Apps, Notes, Sort Checked Items. On a Mac, Notes asks the first time you tick something.</li>
       </Steps>
+      <p>Going away for the holidays? An <a href="/blog/apple-notes-packing-list-template">Apple Notes packing list</a> works the same way: a heading for each kind of thing, and a tick as each one goes in the bag.</p>
       <p>More for Apple Notes: <a href="/blog/apple-notes-wishlist-template">a family wishlist</a>, <a href="/blog/apple-notes-budget-template">a budget</a> and <a href="/blog/apple-notes-checklist-template">a daily checklist</a>.</p>
     </PostPage>
   );
