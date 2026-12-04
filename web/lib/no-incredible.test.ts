@@ -20,3 +20,13 @@ describe("the site", () => {
     expect(hits).toEqual([]);
   });
 });
+
+// 4 Dec 2026: the mcp-server card showed a Connect an AI capture with an "Incredible" row. Captures
+// that show it may stay in the repo, but no post may use them as its card.
+import { describe as describe2, it as it2, expect as expect2 } from "vitest";
+import { posts as POSTS2 } from "./posts";
+describe2("no post card shows the Incredible row", () => {
+  it2("no post uses the app-mcp-server cover", () => {
+    for (const p of POSTS2) expect2(p.thumb?.src ?? "").not.toContain("app-mcp-server");
+  });
+});
