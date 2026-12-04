@@ -416,7 +416,7 @@ export const posts: Post[] = [
     excerpt: "A packing list for Apple Notes, ready to paste in: documents, clothes, toiletries, tech and the rest as checklists. How to tick it off, share it and reuse it next trip.",
     category: "Apple Notes",
     date: "2026-11-23",
-    updated: "2026-11-23",
+    updated: "2026-12-04",
     image: { src: "/blog/side-by-side/packing-list-pinto-mac.webp", alt: "The Packing tab of a trip plan in Pinto Notes on a Mac: 4 of 20 packed, Documents and Clothes side by side, packed things last.", width: 1526, height: 1280, window: false, title: "Trip plan" },
     thumb: cover("sky", "packing-list", 1600, 1000, "An open paper suitcase with a T-shirt beside a checklist card, a passport and sunglasses"),
     draft: false,

@@ -121,6 +121,7 @@ export default function Page() {
       <PostCta slug="apple-notes-wishlist-template" position="surprise" look="plain" title="Rather keep one private list for everyone you buy for?">
         <p>Pinto Notes&apos; free gift ideas keeps what you&apos;ve bought private to you. It adds up each person&apos;s budget, lists who&apos;s still to buy for, and warns you when a new idea is like a gift you gave before.</p>
       </PostCta>
+      <p>Taking the gifts with you when you visit? Put them in a group of their own on a <a href="/blog/apple-notes-packing-list-template">packing list in Apple Notes</a>.</p>
       <p>More for Apple Notes: <a href="/blog/apple-notes-checklist-template">a daily checklist</a>, <a href="/blog/apple-notes-budget-template">a budget</a>, <a href="/blog/iphone-notes-christmas-list">your own Christmas shopping list</a> and <a href="/blog/apple-notes-to-do-list-template">a to-do list</a>.</p>
     </PostPage>
   );

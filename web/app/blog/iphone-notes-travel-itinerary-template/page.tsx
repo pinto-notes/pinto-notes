@@ -102,7 +102,8 @@ export default function Page() {
             { on: "iPhone", steps: ["Note Actions button", "Find in Note"] },
           ]} /></li>
       </Steps>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-trip-planner-template">a trip planner with bookings and packing</a>, <a href="/blog/apple-notes-packing-list-template">a packing list</a> and <a href="/blog/apple-notes-templates">more templates</a>.</p>
+      <p>Keep packing in a note of its own: the <a href="/blog/apple-notes-packing-list-template">Apple Notes packing list</a> has a heading for each kind of thing, ready to untick for the next trip.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-trip-planner-template">a trip planner with bookings and packing</a> and <a href="/blog/apple-notes-templates">more templates</a>.</p>
     </PostPage>
   );
 }

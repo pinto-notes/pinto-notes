@@ -119,6 +119,7 @@ export default function Page() {
           ]} /></li>
       </Steps>
       <p>If you&apos;ve never made one, here&apos;s how to <a href="/blog/apple-notes-checklist-template">make a checklist in Notes</a> on iPhone and Mac.</p>
+      <p>Going away? A <a href="/blog/apple-notes-packing-list-template">packing list in Apple Notes</a> works like this one, with a heading for each kind of thing instead of each aisle.</p>
       <p>More for Apple Notes: <a href="/blog/apple-notes-meal-planner-template">a meal planner</a>, <a href="/blog/iphone-notes-meal-plan-template">a meal plan from the dinners you cook</a>, <a href="/blog/apple-notes-recipe-template">a recipe template</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
     </PostPage>
   );
