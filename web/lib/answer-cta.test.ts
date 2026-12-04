@@ -12,7 +12,9 @@ const B1 = [
   // (lib/export-markdown.test.tsx), read by position "export-all".
 ];
 // Posts written or changed after B1 started carry the same card, outside the experiment.
-const LATER = ["ai-memory-with-notes", "best-notes-apps-with-mcp", "connect-notes-to-cursor", "chatgpt-prompt-library-in-notes", "connect-notes-to-gemini-cli", "chatgpt-performance-review-from-notes", "chatgpt-brain-dump-to-action-list"];
+const LATER = ["ai-memory-with-notes", "best-notes-apps-with-mcp", "connect-notes-to-cursor", "chatgpt-prompt-library-in-notes", "connect-notes-to-gemini-cli", "chatgpt-performance-review-from-notes", "chatgpt-brain-dump-to-action-list",
+  // B59 (4 Dec 2026): the MCP server post had no card at all (lib/mcp-server-connect.test.ts).
+  "mcp-server"];
 // The Apple Notes help posts (B20) were removed on 21 Nov 2026: 0 downloads in 28 days (blog-growth STRATEGIES.md).
 // B27 (21 Nov 2026): posts that had no download at all get one in the answer.
 const B27 = ["budget-tracker-with-chatgpt-or-claude", "encrypted-notes-app-for-ai"];
