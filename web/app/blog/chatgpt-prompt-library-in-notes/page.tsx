@@ -162,7 +162,7 @@ export default function Page() {
       <h2 id="pinto-notes">Retrieve a saved prompt with ChatGPT</h2>
       <p>
         Use the same layout as a normal note in Pinto Notes, an Apple Notes-style app for iPhone and Mac.
-        Follow <a href="/blog/connect-chatgpt-to-your-notes">the ChatGPT connection guide</a> and choose Allow in Pinto Notes.
+        Follow <a href="/blog/connect-chatgpt-to-your-notes">the ChatGPT connection guide</a> and choose Allow on the Pinto Notes page that opens.
         That permission lets ChatGPT read and edit your notes.
       </p>
       <Keep title="Ask for a saved prompt" text={RETRIEVE}

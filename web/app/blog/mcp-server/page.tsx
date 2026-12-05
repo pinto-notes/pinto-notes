@@ -70,8 +70,8 @@ export default function Page() {
         <li>
           The authorization step opens <code>pintonotes.com/connect</code>. The person signs in there, or signs up, with an email
           code, Google or Apple. The page says who is asking and what is shared, and they choose Allow. No
-          app or device is needed. An account with Advanced protection keeps its key on its devices only, so it approves in Pinto
-          Notes on iPhone or Mac instead, or on the page with its recovery key.
+          app or device is needed. If the browser can&apos;t unlock their notes, they approve in Pinto Notes on iPhone or Mac
+          instead, or on the page with their recovery key.
         </li>
         <li>The client gets an access token (valid for an hour) and a refresh token. The tokens only open this server.</li>
       </ol>

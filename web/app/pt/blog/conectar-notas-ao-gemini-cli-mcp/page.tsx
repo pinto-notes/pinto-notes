@@ -28,13 +28,13 @@ Em "Resultados da sessão", acrescente a data de hoje, o que mudamos e quais ver
 Diga claramente quais verificações não fizemos. Mantenha os requisitos e registros anteriores.
 Mostre o caminho da nota ao terminar.`;
 const FAQ = [
-  { q: "Qual comando conecta o Pinto Notes ao Gemini CLI?", a: [`Execute gemini mcp add --scope user --transport http pinto-notes ${MCP_URL}. Inicie o Gemini CLI, use /mcp auth pinto-notes e aprove a conexão no Pinto Notes no Mac.`] },
+  { q: "Qual comando conecta o Pinto Notes ao Gemini CLI?", a: [`Execute gemini mcp add --scope user --transport http pinto-notes ${MCP_URL}. Inicie o Gemini CLI, use /mcp auth pinto-notes, entre na conta na página do pintonotes.com que abre e escolha Allow.`] },
   { q: "Como conferir se o Gemini CLI encontrou as ferramentas?", a: ["Digite /mcp no Gemini CLI para ver o servidor e as ferramentas. Depois, peça para buscar uma nota pelo título exato e ler seu conteúdo. Compare com a nota no Pinto."] },
   { q: "O Gemini CLI pode acrescentar resultados a uma nota do iPhone?", a: ["Depois de conectado e autorizado, ele pode buscar, ler e editar notas do Pinto. Peça que leia a nota antes de acrescentar o resultado sob um título. A nota sincroniza entre iPhone e Mac."] },
 ];
 export default function Page() {
   return <LocalPostPage lang="pt" slug="conectar-notas-ao-gemini-cli-mcp"
-    intro={<>Conecte o Gemini CLI ao Pinto Notes por MCP, entre na conta e aprove no Mac. Depois, ele pode ler um briefing escrito no iPhone e acrescentar o resultado da sessão à mesma nota.</>}
+    intro={<>Conecte o Gemini CLI ao Pinto Notes por MCP, entre na conta e escolha Allow no navegador. Depois, ele pode ler um briefing escrito no iPhone e acrescentar o resultado da sessão à mesma nota.</>}
     answer={<Answer label={ui.shortAnswer} jumpTo={ui.jumpTo} jump={[{href:"#conectar",label:"Conectar"},{href:"#ler",label:"Ler a nota"},{href:"#salvar",label:"Salvar resultado"},{href:"#conferir",label:"Conferir"}]}>
       <p>Execute <code>gemini mcp add --scope user --transport http pinto-notes {MCP_URL}</code> e entre na conta com <code>/mcp auth pinto-notes</code> dentro do Gemini CLI. Escolha Allow no Pinto Notes para autorizar leitura e edição.</p>
       <PostCta slug="pt/conectar-notas-ao-gemini-cli-mcp" path="/pt/blog/conectar-notas-ao-gemini-cli-mcp" position="answer" ui={ui.cta} title="Use suas notas de projeto no Gemini CLI"><p>Escreva um briefing no iPhone, peça ao Gemini CLI para ler e depois salve o resultado na mesma nota. O app está em inglês.</p></PostCta>
@@ -45,7 +45,7 @@ export default function Page() {
     <p>Estas etapas são para o Gemini CLI no Terminal do Mac. Instale o Pinto Notes e entre na conta. Use uma instalação funcional do Gemini CLI para executar os comandos.</p>
     <Keep title="Adicione o servidor de notas" text={ADD} code note="Execute no Terminal. O escopo de usuário deixa a conexão disponível para todos os seus projetos." />
     <p>Inicie o Gemini CLI com <code>gemini</code> e digite o comando a seguir dentro da sessão:</p>
-    <Keep title="Entre na conta do Pinto Notes" text="/mcp auth pinto-notes" code note="Conclua o login no navegador e aprove a conexão quando o Pinto Notes pedir no Mac." />
+    <Keep title="Entre na conta do Pinto Notes" text="/mcp auth pinto-notes" code note="Entre na conta na página que abre no navegador e escolha Allow." />
     <p>O Google documenta o comando HTTP e o login no <a href="https://geminicli.com/docs/tools/mcp-server/">guia MCP do Gemini CLI</a>. Este passo a passo segue a documentação. A conexão real não foi testada para o artigo.</p>
     <p>Se preferir a extensão, o README do Pinto dá este comando:</p>
     <Keep title="Alternativa: instale a extensão do Pinto" text={EXTENSION} code note="Escolha esta opção ou o comando de servidor acima. Os exemplos seguintes servem para as duas." />

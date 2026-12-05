@@ -33,7 +33,7 @@ Indica claramente cuáles no ejecutamos. Conserva los requisitos y las entradas 
 Muéstrame la ruta de la nota al terminar.`;
 const FAQ = [
   { q: "¿Qué comando conecta Pinto Notes a Gemini CLI?", a: [
-    `Ejecuta gemini mcp add --scope user --transport http pinto-notes ${MCP_URL}. Abre Gemini CLI, usa /mcp auth pinto-notes para iniciar sesión y aprueba la conexión en Pinto Notes desde el Mac.`,
+    `Ejecuta gemini mcp add --scope user --transport http pinto-notes ${MCP_URL}. Abre Gemini CLI, usa /mcp auth pinto-notes para iniciar sesión y elige Allow en la página de pintonotes.com que se abre.`,
   ] },
   { q: "¿Cómo compruebo si Gemini CLI ve las herramientas?", a: ["Escribe /mcp en Gemini CLI para ver el servidor y sus herramientas. Después, pídele que busque una nota por su título exacto y la lea. Compara la respuesta con la nota en Pinto Notes."] },
   { q: "¿Puede Gemini CLI añadir un resultado a una nota del iPhone?", a: ["Una vez conectado y aprobado, puede buscar, leer y editar tus notas de Pinto. Pídele que lea la nota primero y que añada el resultado bajo un encabezado. La nota se sincroniza entre iPhone y Mac."] },
@@ -41,19 +41,19 @@ const FAQ = [
 
 export default function Page() {
   return <LocalPostPage lang="es" slug="conectar-notas-gemini-cli"
-    intro={<>Conecta Gemini CLI a Pinto Notes mediante MCP, inicia sesión y aprueba el acceso en el Mac. Después podrá leer un encargo escrito en el iPhone y añadir a esa misma nota el resultado de la sesión.</>}
+    intro={<>Conecta Gemini CLI a Pinto Notes mediante MCP, inicia sesión y elige Allow en el navegador. Después podrá leer un encargo escrito en el iPhone y añadir a esa misma nota el resultado de la sesión.</>}
     answer={<Answer label={ui.shortAnswer} jumpTo={ui.jumpTo} jump={[
       { href: "#conectar", label: "Conectar" }, { href: "#leer", label: "Leer una nota" },
       { href: "#guardar", label: "Guardar el resultado" }, { href: "#comprobar", label: "Comprobar la conexión" },
     ]}>
-      <p>Ejecuta <code>gemini mcp add --scope user --transport http pinto-notes {MCP_URL}</code>. Dentro de Gemini CLI, inicia sesión con <code>/mcp auth pinto-notes</code>. Elige Allow en Pinto Notes para permitir tanto la lectura como la edición.</p>
+      <p>Ejecuta <code>gemini mcp add --scope user --transport http pinto-notes {MCP_URL}</code>. Dentro de Gemini CLI, inicia sesión con <code>/mcp auth pinto-notes</code>. Elige Allow en la página de pintonotes.com que se abre en el navegador para permitir tanto la lectura como la edición.</p>
       <PostCta slug="es/conectar-notas-gemini-cli" path="/es/blog/conectar-notas-gemini-cli" position="answer" ui={ui.cta} title="Usa tus notas de proyecto en Gemini CLI"><p>Pinto Notes se descarga gratis en Mac. Guarda un encargo en el iPhone, deja que Gemini CLI lo lea y añade el resultado a la misma nota.</p></PostCta>
     </Answer>} faq={FAQ}>
     <h2 id="conectar">Conecta Gemini CLI en el Mac</h2>
     <p>Estos pasos son para Gemini CLI en el Terminal de un Mac. Instala Pinto Notes e inicia sesión. Necesitas tener Gemini CLI instalado para ejecutar los comandos.</p>
     <Keep title="Añade el servidor de notas" text={ADD} code copyLabel={ui.copy} note="Ejecuta el comando en Terminal. El ámbito de usuario lo deja disponible para todos tus proyectos." />
     <p>Inicia Gemini CLI con <code>gemini</code> y escribe esto dentro de la sesión:</p>
-    <Keep title="Inicia sesión en Pinto Notes" text="/mcp auth pinto-notes" code copyLabel={ui.copy} note="Termina el inicio de sesión en el navegador y aprueba la conexión cuando Pinto Notes lo pida en el Mac." />
+    <Keep title="Inicia sesión en Pinto Notes" text="/mcp auth pinto-notes" code copyLabel={ui.copy} note="Inicia sesión en la página que se abre en el navegador y elige Allow." />
     <p>Google documenta el comando HTTP y el inicio de sesión en la <a href="https://geminicli.com/docs/tools/mcp-server/">guía MCP de Gemini CLI</a>. Este recorrido sigue la documentación; no se probó una conexión real para el artículo.</p>
     <p>Si prefieres la extensión, el README de Pinto da este comando:</p>
     <Keep title="Otra vía: instala la extensión de Pinto" text={EXTENSION} code copyLabel={ui.copy} note="Usa esta vía o el comando directo anterior. Los ejemplos siguientes sirven para ambas." />

@@ -293,7 +293,7 @@ export default function Page() {
       </p>
       <ul>
         <li>It works from ChatGPT, Claude on the web, desktop and iPhone, Claude Code and Codex, and your Mac doesn&apos;t need to be on.</li>
-        <li>You approve each AI app in Pinto Notes, and every change it makes can be undone.</li>
+        <li>You connect each AI app once, by signing in on pintonotes.com and choosing Allow, and every change it makes can be undone.</li>
         <li>An AI can search, read, create and edit notes, tick checklist items, move and pin notes, and manage folders.</li>
         <li>When an AI changes a note, you see what changed, with Undo, and the previous version stays in the note&apos;s history.</li>
       </ul>

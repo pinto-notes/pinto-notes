@@ -17,8 +17,8 @@ export default function Page() {
       lede="Pinto Notes opens Settings at Connect an AI. On another device, here's how it goes."
       steps={[
         <>In Pinto Notes on your iPhone or Mac, open Settings and choose <b>Connect an AI</b>.</>,
-        <>Pick ChatGPT or Claude. The app shows each step. ChatGPT needs Plus or higher, on chatgpt.com.</>,
-        <>Approve it on your iPhone or Mac by typing the number the page shows.</>,
+        <>Pick ChatGPT or Claude. The app's button takes you there; connect Pinto Notes.</>,
+        <>A page on pintonotes.com opens. Sign in and choose Allow.</>,
       ]}
       links={[
         { href: "/blog/connect-chatgpt-to-your-notes", label: "The full guide, with pictures" },

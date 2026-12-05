@@ -1,11 +1,9 @@
 import { NoteMoment } from "@/lib/NoteMoment";
-import { Figure } from "@/lib/blog";
 import { AIConnect } from "@/lib/AIConnect";
 import { PostPage, postMetadata } from "@/lib/PostPage";
 import { PostCta } from "@/lib/PostCta";
 import { Answer, Keep, Path, PostFigure, Steps } from "@/lib/PostParts";
-import { SHOTS } from "@/lib/posts";
-import { CLAUDE_DIRECTORY_URL, MCP_URL } from "@/lib/facts";
+import { CHATGPT_PLUGIN_URL, CLAUDE_DIRECTORY_URL, MCP_URL, ON_DEVICE } from "@/lib/facts";
 
 export const dynamic = "force-static";
 export const metadata = postMetadata("connect-chatgpt-to-your-notes");
@@ -22,6 +20,17 @@ export const metadata = postMetadata("connect-chatgpt-to-your-notes");
 // 28 October 2026: the Pinto Notes plugin was published in ChatGPT's plugin directory; the ChatGPT steps now use it
 // (its page read first-hand that day). Mac 1.2.33 (28 Oct) replaced the in-app walk-through with one step, "Open Pinto Notes in
 // ChatGPT" (PN dev). The ChatGPT button's label for a new user is unverified, so the post doesn't quote it. Developer mode stays only as the route for other custom apps.
+// 5 December 2026: connecting is in the browser since 29 October (lib/connect-browser.ts): pintonotes.com/connect, sign in
+// or sign up (email code, Google or Apple), Allow once for read and edit. The device is only the fallback, when the
+// browser can't unlock the notes (HERE_WORDS in supabase/functions/mcp/oauth.ts). The Mac-number steps, the app's Allow
+// sheet picture (SHOTS.consent) and the old steps picture (SHOTS.connectChatGPT, the default hero) are gone.
+//
+// Experiment B60 (5 Dec 2026, blog-growth/EXPERIMENTS.md, research/connect-chatgpt-deep-pass-2026-12-05.md): in 28 days,
+// 4 of about 17 human entrants came from a ChatGPT answer (utm_source=chatgpt.com), and 2 of those 4 pressed the answer
+// card's Download for iPhone; nobody else did. The answer ended by sending readers to Allow in the Mac app, and the table
+// said the Mac app was needed: false for a month, and a turn-away for the Windows half of the desktop readers. The answer now
+// gives the three real steps first, the plugin link in step 1, then the same card; the plugin page picture replaces the
+// old steps picture under it. Read by position "answer".
 
 const FAQ = [
   { q: "Which ChatGPT plans can add Pinto Notes?", a: [
@@ -34,7 +43,7 @@ const FAQ = [
     "You don't need it for Pinto Notes any more: it's in the plugin directory. For other custom apps, Developer mode is probably off. Turn it on in Settings, Security and login (chatgpt.com/settings/security), then go back to Plugins and choose + again. Without it, the menu only offers Create plugin and Upload plugin. That fix comes from a ChatGPT Pro user on OpenAI's community forum on 28 September 2026, not from OpenAI's docs.",
   ] },
   { q: "Can ChatGPT delete my notes?", a: [
-    "Only if you chose Read and edit. A deleted note goes to Recently Deleted for 30 days, and every change keeps the previous version in the note's history, so you can undo it.",
+    "Yes: one Allow lets it read and edit your notes, except locked notes. A deleted note goes to Recently Deleted for 30 days, and every change keeps the previous version in the note's history, so you can undo it.",
   ] },
 ];
 
@@ -66,17 +75,25 @@ export default function Page() {
           { href: "#control", label: "You stay in control" },
         ]}>
           <p>
-            It depends on where your notes live. Apple Notes: ChatGPT can only see the one note you have open on a Mac, and can&apos;t
-            save to it. Notion and Google Drive: ChatGPT&apos;s connectors can search them, with editing depending on your plan. To
-            have ChatGPT search, write and edit your notes from any chat, they need an app that connects to it, like Pinto Notes:
-            open the Pinto Notes plugin in ChatGPT, connect it, then choose Allow on your Mac.
+            It depends on where your notes live. ChatGPT can&apos;t save to Apple Notes, and its Notion and Google Drive connectors
+            search, with editing depending on your plan. For notes ChatGPT can search, write and edit from any chat, connect Pinto Notes:
           </p>
-          {/* Experiment B1 (13 Nov 2026): the download where readers are, not only at the end. */}
+          <p className="label"><strong>Connect ChatGPT in three steps</strong></p>
+          <ol>
+            <li>Open <a href={CHATGPT_PLUGIN_URL} rel="noopener">the Pinto Notes plugin in ChatGPT</a> and press its connect button.</li>
+            <li>A page on pintonotes.com opens. Sign in there, or sign up, with an email code, Google or Apple.</li>
+            <li>Choose Allow. ChatGPT can now search, read, write and edit your notes, except locked notes.</li>
+          </ol>
+          <p>Connecting works in any browser. To read your notes and see each change ChatGPT makes, use Pinto Notes on iPhone or Mac.</p>
+          {/* Experiment B1 (13 Nov 2026): the download where readers are, not only at the end. B60 (5 Dec 2026): after the steps. */}
           <PostCta slug="connect-chatgpt-to-your-notes" position="answer" title="Notes ChatGPT can search, write and edit.">
             <p>Pinto Notes works like Apple Notes on iPhone and Mac. Connect it to ChatGPT once, and every change ChatGPT makes has an Undo.</p>
           </PostCta>
         </Answer>
       }
+      hero={<PostFigure priority src="/blog/news/chatgpt-pinto-notes-plugin" width={1482} height={736} maxWidth={640}
+        alt="The Pinto Notes plugin page in ChatGPT, with Manage and Try in chat buttons above three example requests about to-do lists and a Lisbon trip note."
+        caption="The Pinto Notes plugin in ChatGPT, where step 1 starts. Screenshot: ChatGPT." />}
       faq={FAQ}
     >
       <h2 id="today">What ChatGPT can do with your notes today</h2>
@@ -89,7 +106,7 @@ export default function Page() {
             <tr><th scope="row">Apple Notes</th><td>On a Mac, look at the note you have open. With Apple Intelligence, rewrite text you select in a note.</td><td>Can&apos;t search your notes, save a change, or reach them from your phone or the web</td></tr>
             <tr><th scope="row">Notion</th><td>Search and read pages through ChatGPT&apos;s Notion connector</td><td>What it can change depends on your plan and workspace</td></tr>
             <tr><th scope="row">Google Docs and Drive</th><td>Search and read files through the Google Drive connector</td><td>Editing depends on your plan and how your admin set it up</td></tr>
-            <tr><th scope="row">Pinto Notes</th><td>Search, read, write and edit your notes from any chat, with your OK</td><td>Needs Pinto Notes on a Mac, connected once</td></tr>
+            <tr><th scope="row">Pinto Notes</th><td>Search, read, write and edit your notes from any chat, with your OK</td><td>You open the notes in the app on iPhone or Mac; there&apos;s no Windows, Android or web app</td></tr>
           </tbody>
         </table>
       </div>
@@ -118,7 +135,8 @@ export default function Page() {
       <p>
         MCP (Model Context Protocol) is an open standard that lets an assistant find, read and change things in another app. Once
         Pinto Notes is connected, the assistant can search your notes, read them, write new ones and edit the ones you have. Every
-        assistant needs Pinto Notes on your Mac, signed in. It&apos;s free: <a href="/download">download it here</a>.
+        assistant needs a Pinto Notes account, and the sign-in page can make one. You read the notes in Pinto Notes on iPhone or
+        Mac. It&apos;s free: <a href="/download">download it here</a>.
       </p>
       <div className="tableWrap">
         <table>
@@ -140,37 +158,31 @@ export default function Page() {
 
       <h2 id="chatgpt">Connect ChatGPT</h2>
       <p>Pinto Notes is in ChatGPT&apos;s plugin directory, so this takes a couple of minutes and no developer settings. These steps are from ChatGPT on the web at chatgpt.com.</p>
-      <PostFigure src="/blog/news/chatgpt-pinto-notes-plugin" width={1482} height={736} maxWidth={640}
-        alt="The Pinto Notes plugin page in ChatGPT, with Manage and Try in chat buttons above three example requests about to-do lists and a Lisbon trip note."
-        caption="The Pinto Notes plugin in ChatGPT, with examples to try. Screenshot: ChatGPT." />
       <Steps>
         <li>
           <strong>Open the Pinto Notes plugin in ChatGPT</strong>{" "}
-          In Pinto Notes on your Mac, choose <Path steps={["Settings", "Connect an AI", "ChatGPT", "Open Pinto Notes in ChatGPT"]} />
-          Or use <a href="https://chatgpt.com/plugins/plugin_asdk_app_6ace2593e6008191bdbc937f56ece80f" rel="noopener">this link</a>,
-          or open Plugins in ChatGPT&apos;s sidebar and search for Pinto Notes.
+          Use <a href={CHATGPT_PLUGIN_URL} rel="noopener">this link</a>, or open Plugins in ChatGPT&apos;s sidebar and search for
+          Pinto Notes. In Pinto Notes on your Mac, choosing <Path steps={["Settings", "Connect an AI", "ChatGPT", "Open Pinto Notes in ChatGPT"]} />
+          opens the same page.
         </li>
         <li>
           <strong>Connect it</strong>{" "}
-          Press the connect button on the plugin&apos;s page. ChatGPT asks Pinto Notes for permission, and a page on pintonotes.com opens. Sign in there (or choose Open Pinto Notes if
-          it&apos;s on this computer).
+          Press the connect button on the plugin&apos;s page. ChatGPT asks Pinto Notes for permission, and a page on pintonotes.com
+          opens. Sign in there, or sign up, with an email code, Google or Apple. No password, and no app needed.
         </li>
         <li>
-          <strong>Choose Allow in Pinto Notes</strong>{" "}
-          Pinto Notes on your Mac asks &ldquo;Allow ChatGPT to use your notes?&rdquo; Choose Allow, which lets
-          ChatGPT read and edit your notes. If the page shows a number, type it in Pinto Notes first. The page takes you back to ChatGPT. If the app asks and you
-          didn&apos;t start this, choose Don&apos;t Allow.
+          <strong>Choose Allow</strong>{" "}
+          The page shows who is asking and what is shared. Choose Allow, which lets ChatGPT read and edit your notes, except locked
+          notes. The page takes you back to ChatGPT. If you didn&apos;t start this, choose Don&apos;t Allow.
         </li>
         <li>
           <strong>Try it</strong>{" "}
           Choose Try in chat, or start a new chat, add Pinto Notes from the tools menu, and ask &ldquo;Search my Pinto Notes and tell me what I wrote most recently.&rdquo;
         </li>
       </Steps>
-      <Figure shot={SHOTS.consent} caption="Nothing is shared until you choose Allow." />
       <p>
-        No Mac nearby? On the page, choose Use your recovery key. Enter your recovery key (Pinto Notes shows it in Settings,
-        Privacy &amp; Security) and choose Allow. The key is used on that page only and never sent
-        to us, but approving on your device is safer, so use it when you can.
+        If the browser can&apos;t unlock your notes, the page asks you to approve {ON_DEVICE} instead. With no device nearby, you
+        can use your recovery key on that page, if you saved one.
       </p>
       <p>OpenAI renamed some of these pages in 2026. If you see Connectors or Apps instead of Plugins, it&apos;s the same place.</p>
 
@@ -209,7 +221,7 @@ export default function Page() {
         caption="Claude's connector directory, where Pinto Notes is listed. Image: Anthropic." />
       <p>
         Pinto Notes is in Claude&apos;s connector directory. Open <a href={CLAUDE_DIRECTORY_URL} rel="noopener">its
-        listing</a> on claude.ai or in the Claude desktop app, choose Connect to Claude, sign in, then Allow in Pinto Notes. In Connect
+        listing</a> on claude.ai or in the Claude desktop app, choose Connect to Claude, then sign in on pintonotes.com and choose Allow. In Connect
         an AI, Claude gives you the same link. Once it&apos;s added, Claude&apos;s phone apps can use it too. On Team and Enterprise an Owner
         may need to allow it for the organization first.
       </p>
@@ -252,7 +264,7 @@ export default function Page() {
         caption="When ChatGPT changes a note, the new lines are tinted and you can undo the change."
       />
       <ul>
-        <li>Nothing is shared until you choose Allow: in Pinto Notes on your Mac, or on pintonotes.com with your recovery key.</li>
+        <li>Nothing is shared until you sign in on pintonotes.com and choose Allow.</li>
         <li>You allow each assistant one at a time.</li>
         <li>When an assistant changes a note, Pinto Notes shows what changed, with Undo, and keeps the previous version in the note&apos;s history (File, Show Version History).</li>
         <li>Connect an AI lists everything that&apos;s connected. Choose Disconnect, and it loses access right away.</li>

@@ -28,7 +28,12 @@ export const CHATGPT_PLUGIN_URL = "https://chatgpt.com/plugins/plugin_asdk_app_6
 /// One sentence that tells Pinto Notes apart from the other apps with a similar name.
 /// Until the iPhone app is on the App Store, the Mac is the only place to get it.
 const DEVICES = APP_STORE_LIVE ? "iPhone and Mac" : "Mac";
-const ON_DEVICE = APP_STORE_LIVE ? "on your iPhone or Mac" : "on your Mac";
+/// Where you approve when the browser can't unlock your notes (and where notes are encrypted).
+export const ON_DEVICE = APP_STORE_LIVE ? "on your iPhone or Mac" : "on your Mac";
+
+/// How an AI app connects, in one place for /llms.txt, the home and help pages and the posts.
+export const CONNECT_FACT =
+  `Connecting an AI app happens in the browser: the AI app opens pintonotes.com/connect, you sign in there with an email code, Google or Apple, and choose Allow once. One Allow lets it read and edit your notes, except locked notes. If the browser can't unlock your notes, you approve ${ON_DEVICE} instead. You can disconnect any AI app at any time.`;
 
 export const WHAT_IT_IS =
   `Pinto Notes is a free, open-source notes app for ${DEVICES} that ChatGPT, Claude, Claude Code and Codex can search, read and edit, with your approval.`;
@@ -39,7 +44,9 @@ export const FACTS: string[] = [
   "On the Mac, it imports your Apple Notes with their folders, and leaves Apple Notes unchanged.",
   "It has a built-in MCP server, so AI apps connect to it directly, without a plugin or a server of your own.",
   `Pinto Notes is listed in Claude's connector directory (${CLAUDE_DIRECTORY_URL}): open the listing and choose Connect to Claude.`,
-  `You approve each AI app ${ON_DEVICE} (or with your recovery key on pintonotes.com). You can disconnect any of them at any time.`,
+  // Connecting is in the browser since 29 October 2026 (lib/connect-browser.ts): sign in on /connect and
+  // Allow once, which gives read and edit. The device is only the fallback (HERE_WORDS in the MCP function).
+  CONNECT_FACT,
   "When an AI changes a note, Pinto Notes shows what changed, with Undo, and keeps the previous version in the note's history.",
   APP_STORE_LIVE
     ? "Notes sync between iPhone and Mac through the cloud, and are stored as markdown."

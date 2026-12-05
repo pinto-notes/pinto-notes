@@ -39,7 +39,7 @@ export const metadata = postMetadata("best-notes-apps-with-mcp", { title: "Best 
 // These are documentation comparisons. We did not test the other apps' MCP connections or community servers.
 
 const ROWS = [
-  { app: "Pinto Notes", route: "Official hosted MCP server", use: "Search, read, create and edit notes. You approve each AI app.",
+  { app: "Pinto Notes", route: "Official hosted MCP server", use: "Search, read, create and edit notes. You sign in and choose Allow once for each AI app, in the browser.",
     fit: "Apple Notes' feel on iPhone and Mac, with AI access from elsewhere.", limit: "Apple-only notes app. The hosted server works without leaving your Mac on." },
   { app: "Obsidian", route: "Community MCP plugin", use: "Local REST API with MCP adds search, reading and writing, including edits to one section.",
     fit: "A library of local Markdown files you can edit with other tools.", limit: "This plugin runs inside Obsidian on your computer. It is made by Adam Coddington, not Obsidian." },
@@ -116,7 +116,7 @@ export default function Page() {
       <h2 id="hosted">Pinto Notes and Notion have hosted connections</h2>
       <p>
         A hosted MCP server gives a compatible AI app an internet address to connect to. You authorize the connection, then ask the AI
-        to use the tools it exposes. Pinto Notes&apos; address is <code>{MCP_URL}</code>. You approve each AI app, and its changes come with Undo and earlier versions.
+        to use the tools it exposes. Pinto Notes&apos; address is <code>{MCP_URL}</code>. You connect each AI app by signing in on pintonotes.com and choosing Allow, and its changes come with Undo and earlier versions.
       </p>
       <p>
         <a href="https://developers.notion.com/guides/mcp/get-started-with-mcp" rel="noopener">Notion&apos;s official hosted server</a> is at{" "}

@@ -27,23 +27,23 @@ Sotto "Risultati della sessione", aggiungi la data di oggi, le modifiche fatte e
 Indica chiaramente quali controlli non abbiamo eseguito. Lascia invariati i requisiti e le voci precedenti.
 Alla fine mostrami il percorso della nota.`;
 const FAQ = [
-  { q: "Quale comando collega Pinto Notes a Gemini CLI?", a: [`Esegui gemini mcp add --scope user --transport http pinto-notes ${MCP_URL}. Avvia Gemini CLI, usa /mcp auth pinto-notes e autorizza il collegamento in Pinto Notes sul Mac.`] },
+  { q: "Quale comando collega Pinto Notes a Gemini CLI?", a: [`Esegui gemini mcp add --scope user --transport http pinto-notes ${MCP_URL}. Avvia Gemini CLI, usa /mcp auth pinto-notes e scegli Allow nella pagina di pintonotes.com che si apre.`] },
   { q: "Come verifico gli strumenti delle note?", a: ["Digita /mcp in Gemini CLI per vedere il server e gli strumenti. Poi chiedigli di cercare una nota con il titolo esatto e leggerla. Confronta la risposta con la nota in Pinto Notes."] },
   { q: "Gemini CLI può aggiungere il risultato a una nota su iPhone?", a: ["Dopo il collegamento e l'autorizzazione può cercare, leggere e modificare le note Pinto. Chiedigli prima di leggere la nota, poi di aggiungere il risultato sotto un'intestazione. La nota si sincronizza tra iPhone e Mac."] },
 ];
 export default function Page() { return <LocalPostPage lang="it" slug="collegare-note-gemini-cli"
-  intro={<>Collega Gemini CLI a Pinto Notes tramite MCP, accedi e autorizzalo sul Mac. Potrà leggere una nota scritta su iPhone e aggiungere il risultato della sessione alla stessa nota.</>}
+  intro={<>Collega Gemini CLI a Pinto Notes tramite MCP, accedi e scegli Allow nel browser. Potrà leggere una nota scritta su iPhone e aggiungere il risultato della sessione alla stessa nota.</>}
   answer={<Answer label={ui.shortAnswer} jumpTo={ui.jumpTo} jump={[
     { href: "#collegare", label: "Collegare" }, { href: "#leggere", label: "Leggere una nota" },
     { href: "#salvare", label: "Salvare il risultato" }, { href: "#controllare", label: "Controllare la connessione" },
-  ]}><p>Esegui <code>gemini mcp add --scope user --transport http pinto-notes {MCP_URL}</code>, poi accedi con <code>/mcp auth pinto-notes</code> dentro Gemini CLI. In Pinto Notes sul Mac scegli Allow: concedi sia la lettura sia la modifica delle note.</p>
+  ]}><p>Esegui <code>gemini mcp add --scope user --transport http pinto-notes {MCP_URL}</code>, poi accedi con <code>/mcp auth pinto-notes</code> dentro Gemini CLI. Nella pagina di pintonotes.com che si apre nel browser scegli Allow: concedi sia la lettura sia la modifica delle note.</p>
     <PostCta slug="it/collegare-note-gemini-cli" path="/it/blog/collegare-note-gemini-cli" position="answer" ui={ui.cta} title="Porta gli appunti di progetto in Gemini CLI"><p>Pinto Notes si scarica gratis sul Mac. Scrivi una nota su iPhone, falla leggere a Gemini CLI e salva lì il risultato.</p></PostCta>
   </Answer>} faq={FAQ}>
   <h2 id="collegare">Collega Gemini CLI sul Mac</h2>
   <p>Questi passi sono per Gemini CLI nel Terminale del Mac. Installa Pinto Notes e accedi. Ti serve anche Gemini CLI installato.</p>
   <Keep title="Aggiungi il server delle note" text={ADD} code note="Esegui nel Terminale. Con l'ambito utente, il collegamento è disponibile in tutti i progetti." />
   <p>Avvia Gemini CLI con <code>gemini</code>, poi inserisci nella sessione:</p>
-  <Keep title="Accedi a Pinto Notes" text="/mcp auth pinto-notes" code note="Completa l'accesso nel browser, poi scegli Allow quando Pinto Notes lo chiede sul Mac." />
+  <Keep title="Accedi a Pinto Notes" text="/mcp auth pinto-notes" code note="Accedi nella pagina che si apre nel browser, poi scegli Allow." />
   <p>Google documenta comando HTTP e accesso nella <a href="https://geminicli.com/docs/tools/mcp-server/" rel="noopener">guida MCP di Gemini CLI</a>. Questi passi seguono la documentazione; per l'articolo non è stata provata una connessione reale.</p>
   <p>Preferisci un'estensione? Il README di Pinto dà questo comando alternativo:</p>
   <Keep title="Alternativa: installa l'estensione Pinto" text={EXTENSION} code note="Scegli questa strada oppure il comando diretto. Le richieste qui sotto valgono per entrambe." />

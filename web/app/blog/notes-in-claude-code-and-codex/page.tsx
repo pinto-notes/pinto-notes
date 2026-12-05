@@ -18,7 +18,7 @@ const FAQ = [
     "Yes, through an MCP server. Add Pinto Notes with one command, sign in, and Claude Code can search, read, create and edit your notes once you allow it.",
   ] },
   { q: "How do I add a notes MCP server to Codex?", a: [
-    `Run codex mcp add pinto-notes --url ${MCP_URL}. Codex opens your browser to sign in, and you allow it in Pinto Notes on your Mac. Codex in Terminal, in your editor and in the ChatGPT app share the same setup.`,
+    `Run codex mcp add pinto-notes --url ${MCP_URL}. Codex opens your browser, where you sign in on pintonotes.com and choose Allow. Codex in Terminal, in your editor and in the ChatGPT app share the same setup.`,
   ] },
   { q: "Isn't CLAUDE.md enough?", a: [
     "For how a project works, yes. CLAUDE.md and Claude Code's auto memory are files on that computer, for that project. They're the wrong place for your standups, decisions and to-dos, which you want to read on your phone and share with Codex and ChatGPT too.",
@@ -73,7 +73,7 @@ export default function Page() {
         type <code>/mcp</code> and look. If not, run this in Terminal:
       </p>
       <Keep title="Add Pinto Notes to Claude Code" text={CLAUDE_CMD} code
-        note="Then run /mcp in Claude Code, pick pinto-notes and sign in. Pinto Notes asks on your Mac whether to allow it." />
+        note="Then run /mcp in Claude Code, pick pinto-notes, then sign in on the page that opens in your browser and choose Allow." />
       <p>
         <code>--scope user</code> makes it available in every project, not just the one you&apos;re in. On the Mac, Pinto Notes can do this
         for you: Settings, Connect an AI, Claude Code.

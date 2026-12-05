@@ -172,7 +172,7 @@ export default function Page() {
       <ol>
         <li>Add <code>{MCP_URL}</code> as a Custom connector on grok.com, or with the Grok Build command above.</li>
         <li>A page on pintonotes.com opens. Sign in.</li>
-        <li>The page shows who&apos;s asking and what&apos;s shared. Choose Allow. If you use Advanced protection, you approve it in Pinto Notes on your Mac instead.</li>
+        <li>The page shows who&apos;s asking and what&apos;s shared. Choose Allow. If the browser can&apos;t unlock your notes, you approve on your iPhone or Mac instead.</li>
       </ol>
       <p>
         Pinto Notes names ChatGPT and Claude on that page. Any other app, Grok included, gets a warning that Pinto Notes
