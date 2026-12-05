@@ -380,7 +380,7 @@ export const posts: Post[] = [
     excerpt: "A journal template for Apple Notes with four short questions and one entry a day, newest first, plus spare questions and how to find old days again.",
     category: "Apple Notes",
     date: "2026-11-21",
-    updated: "2026-11-21",
+    updated: "2026-12-05",
     image: { src: "/blog/launch/daily-journal-note.webp", alt: "A Daily journal note in Pinto Notes on a Mac: four questions, then two days of entries, newest first.", width: 1520, height: 1093, window: false, title: "Daily journal" },
     thumb: cover("straw", "journal", 1600, 1000, "A paper notebook with an elastic band, a note card, a teacup and a fountain pen"),
     draft: false,

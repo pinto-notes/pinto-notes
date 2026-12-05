@@ -121,7 +121,8 @@ export default function Page() {
           ]} /></li>
       </Steps>
       <p>For the same habits without a heading for each day, a daily <a href="/blog/apple-notes-checklist-template">checklist in Apple Notes</a> is one list you untick each morning.</p>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-workout-log-template">a workout log</a>, <a href="/blog/apple-notes-mood-tracker">a mood tracker</a>, <a href="/blog/apple-notes-75-hard-template">a 75 Hard checklist</a>, <a href="/blog/apple-notes-new-year-resolution-template">new year resolutions</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
+      <p>For a few lines about the day next to the ticks, keep a <a href="/blog/apple-notes-journal-template">journal in Apple Notes</a>: four short questions and one entry a day.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-workout-log-template">a workout log</a>, <a href="/blog/apple-notes-mood-tracker">a mood tracker</a>, <a href="/blog/apple-notes-75-hard-template">a 75 Hard checklist</a> and <a href="/blog/apple-notes-new-year-resolution-template">new year resolutions</a>.</p>
     </PostPage>
   );
 }

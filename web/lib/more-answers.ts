@@ -26,7 +26,7 @@ export const SHELVES: Shelf[] = [
       { slug: "apple-notes-recipe-template", ask: "Can Notes hold my recipes?" },
       { slug: "apple-notes-grocery-list-template", ask: "How do you make a shopping list in Apple Notes?" },
       { slug: "apple-notes-meeting-notes-template", ask: "Can Notes track meeting actions?" },
-      { slug: "apple-notes-journal-template", ask: "Can Notes keep my journal?" },
+      { slug: "apple-notes-journal-template", ask: "How do you keep a journal in Apple Notes?" },
       { slug: "apple-notes-planner-template", ask: "Can I plan my week in Notes?" },
       { slug: "apple-notes-to-do-list-template", ask: "Can Notes sort my to-do list?" },
       { slug: "apple-notes-packing-list-template", ask: "How do you make a packing list in Apple Notes?" },

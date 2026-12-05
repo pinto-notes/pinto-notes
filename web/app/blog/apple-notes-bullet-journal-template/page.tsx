@@ -101,7 +101,8 @@ export default function Page() {
         <li>At the end of the month, start a new note for the next one. On iPhone, make a new note and copy the key across. On a Mac, duplicate this one, then delete the old days: <MenuPath steps={["File", "Duplicate Note"]} /></li>
       </Steps>
       <p>To tick habits every day, keep a <a href="/blog/apple-notes-habit-tracker">habit tracker in Apple Notes</a> beside it: one note a week, with a heading for each day.</p>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-journal-template">a journal, one entry a day</a>, <a href="/blog/apple-notes-mood-tracker">a mood tracker with energy and sleep</a> and <a href="/blog/apple-notes-daily-planner-template">a daily planner</a>.</p>
+      <p>To write a few lines about each day instead of tasks, keep an <a href="/blog/apple-notes-journal-template">Apple Notes journal</a> as well: four short questions and one entry a day.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-mood-tracker">a mood tracker with energy and sleep</a> and <a href="/blog/apple-notes-daily-planner-template">a daily planner</a>.</p>
     </PostPage>
   );
 }

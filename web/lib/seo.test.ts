@@ -369,6 +369,70 @@ describe("links into the packing list post (B58)", () => {
   });
 });
 
+// Experiment B61 (5 Dec 2026, blog-growth EXPERIMENTS.md): the journal post sat at about 9.5 for "apple notes journal
+// template", "iphone notes journal" and "journaling in apple notes". The posts that fit link in once each with the searched
+// words, the answers page asks the question, the post answers it in two sentences at the top, and Pinto's today's note is
+// named as the app names it.
+describe("links into the journal post (B61)", () => {
+  const JOURNAL = "apple-notes-journal-template";
+  const FROM = [
+    "apple-notes-bullet-journal-template", "apple-notes-mood-tracker", "apple-notes-habit-tracker",
+    "apple-notes-new-year-resolution-template", "iphone-notes-goals-template", "apple-notes-planner-template",
+  ];
+
+  it("come once from each post that fits, with the words people search, in a sentence of their own", () => {
+    for (const slug of FROM) {
+      const src = postSource(slug);
+      const links = [...src.matchAll(new RegExp(`<a href="/blog/${JOURNAL}">([^<]+)</a>`, "g"))].map((m) => m[1]);
+      expect(links, slug).toHaveLength(1);
+      expect(links[0], slug).toMatch(/^(Apple Notes journal|journal in Apple Notes)$/);
+      const line = src.split("\n").find((l) => l.includes(`/blog/${JOURNAL}"`)) ?? "";
+      expect(line, slug).not.toContain("More for Apple Notes");
+    }
+  });
+
+  it("leaves the templates hub alone, and links back to the bullet journal once", () => {
+    expect(postSource("apple-notes-templates")).not.toMatch(/journal in Apple Notes|Apple Notes journal<\/a>/);
+    expect(postSource(JOURNAL).match(/href="\/blog\/apple-notes-bullet-journal-template"/g)).toHaveLength(1);
+  });
+
+  it("asks the searched question on the answers page", () => {
+    const ask = SHELVES.flatMap((s) => s.items).find((i) => i.slug === JOURNAL)?.ask;
+    expect(ask).toBe("How do you keep a journal in Apple Notes?");
+  });
+
+  it("answers the question in two sentences at the top of the post, before the template", () => {
+    const answer = /answer=\{<>[\s\S]*?<\/>\}/.exec(postSource(JOURNAL))?.[0] ?? "";
+    const m = /^answer=\{<>\s*<h2 id="keep-one">How do you keep a journal in Apple Notes\?<\/h2>\s*<p>([^<]+)<\/p>\s*<Keep /.exec(answer);
+    expect(m).not.toBeNull();
+    const text = m![1].replace(/&apos;/g, "'");
+    expect(text.match(/[.!?](\s|$)/g)).toHaveLength(2);
+    expect(text).toContain("one running note");
+    expect(text).toContain("new note each day");
+    expect(text).toContain("lock the note");
+    expect(text).toContain("pin it");
+  });
+
+  it("names Apple's buttons as Apple's guides do, and claims no calendar or locked tags", () => {
+    const src = postSource(JOURNAL);
+    expect(src).toContain('steps: ["File", "Pin Note"]');
+    expect(src).toContain('steps: ["Touch and hold the note", "Pin Note"]');
+    expect(src).toContain('steps: ["More button", "Lock Note"]');
+    expect(src).toContain('steps: ["Open the note", "Note Actions button", "Lock"]');
+    const page = src.replace(/^\s*\/\/.*$/gm, "");
+    expect(page).toContain("A note with tags or attachments can&apos;t be locked.");
+    expect(page).not.toMatch(/calendar view|on the days that matter|ChatGPT or Claude|File, Lock Note/);
+  });
+
+  it("names today's note as Pinto Notes does", () => {
+    const page = postSource(JOURNAL).replace(/^\s*\/\/.*$/gm, "");
+    expect(page).toContain("Open Settings, Today&apos;s note, and choose that note as the Template.");
+    expect(page).toContain("tap the calendar button next to New Note");
+    expect(page).toContain("press Command-T");
+    expect(page).toContain("a folder named Daily");
+  });
+});
+
 describe("blog pages", () => {
   const all = newestFirst();
 
