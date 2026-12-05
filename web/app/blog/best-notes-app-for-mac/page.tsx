@@ -122,7 +122,7 @@ export default function Page() {
         <a href="/templates/budget-log">budget that adds itself up</a>.
       </p>
       <p>
-        You approve each AI app once. When one changes a note, you see what changed, with Undo, and every earlier version stays in the
+        You connect each AI app once: sign in on pintonotes.com in your browser and choose Allow. When one changes a note, you see what changed, with Undo, and every earlier version stays in the
         note&apos;s history. That&apos;s worth wanting from any app before you let an AI near your notes.
       </p>
       <p>

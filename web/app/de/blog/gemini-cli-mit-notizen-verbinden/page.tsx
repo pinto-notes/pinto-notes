@@ -32,21 +32,21 @@ Schreibe deutlich, welche Prüfungen wir nicht ausgeführt haben. Lass die Anfor
 Zeige mir zum Schluss den Pfad der Notiz.`;
 
 const faq = [
-  { q: "Mit welchem Befehl verbinde ich Pinto Notes mit Gemini CLI?", a: [`Führe gemini mcp add --scope user --transport http pinto-notes ${MCP_URL} aus. Starte Gemini CLI, melde dich mit /mcp auth pinto-notes an und bestätige die Verbindung in Pinto Notes auf dem Mac.`] },
+  { q: "Mit welchem Befehl verbinde ich Pinto Notes mit Gemini CLI?", a: [`Führe gemini mcp add --scope user --transport http pinto-notes ${MCP_URL} aus. Starte Gemini CLI, melde dich mit /mcp auth pinto-notes an und wähle auf der Seite von pintonotes.com, die sich öffnet, Allow.`] },
   { q: "Wie prüfe ich, ob Gemini CLI die Notizwerkzeuge gefunden hat?", a: ["Gib /mcp in Gemini CLI ein. Suche dann eine Notiz mit ihrem genauen Titel und lass sie lesen. Vergleiche die Antwort mit der Notiz in Pinto Notes."] },
   { q: "Kann Gemini CLI eine Notiz vom iPhone ergänzen?", a: ["Nach dem Verbinden und Bestätigen kann es Pinto-Notizen suchen, lesen und bearbeiten. Lass es die benannte Notiz zuerst lesen und dann unter einer Überschrift ergänzen. Die Notiz wird zwischen iPhone und Mac synchronisiert."] },
 ];
 
 export default function Page() {
   return <LocalPostPage lang="de" slug="gemini-cli-mit-notizen-verbinden"
-    intro={<>Verbinde Gemini CLI über MCP mit Pinto Notes, melde dich an und bestätige den Zugriff auf dem Mac. Danach kann Gemini CLI ein Konzept vom iPhone lesen und das Ergebnis der Arbeit in derselben Notiz festhalten.</>}
+    intro={<>Verbinde Gemini CLI über MCP mit Pinto Notes, melde dich im Browser an und wähle Allow. Danach kann Gemini CLI ein Konzept vom iPhone lesen und das Ergebnis der Arbeit in derselben Notiz festhalten.</>}
     answer={<Answer label={ui.shortAnswer} jumpTo={ui.jumpTo} jump={[
       { href: "#verbinden", label: "Verbinden" },
       { href: "#lesen", label: "Notiz lesen" },
       { href: "#speichern", label: "Ergebnis speichern" },
       { href: "#pruefen", label: "Verbindung prüfen" },
     ]}>
-      <p>Führe <code>gemini mcp add --scope user --transport http pinto-notes {MCP_URL}</code> aus. Melde dich danach in Gemini CLI mit <code>/mcp auth pinto-notes</code> an. Wähle Allow in Pinto Notes auf dem Mac. Diese Zustimmung erlaubt Lesen und Bearbeiten.</p>
+      <p>Führe <code>gemini mcp add --scope user --transport http pinto-notes {MCP_URL}</code> aus. Melde dich danach in Gemini CLI mit <code>/mcp auth pinto-notes</code> an. Wähle auf der Seite von pintonotes.com, die sich im Browser öffnet, Allow. Diese Zustimmung erlaubt Lesen und Bearbeiten.</p>
       <PostCta slug="de/gemini-cli-mit-notizen-verbinden" path="/de/blog/gemini-cli-mit-notizen-verbinden" position="answer" ui={ui.cta} title="Gib Gemini CLI deine Projektnotizen">
         <p>Pinto Notes kannst du kostenlos für Mac laden. Halte ein Konzept auf dem iPhone fest und lass Gemini CLI das Ergebnis ergänzen. Pinto Notes ist auf Englisch.</p>
       </PostCta>
@@ -56,7 +56,7 @@ export default function Page() {
     <p>Diese Schritte gelten für Gemini CLI im Terminal auf dem Mac. Installiere Pinto Notes und melde dich dort an. Auch Gemini CLI muss installiert sein.</p>
     <Keep title="Notizserver hinzufügen" text={ADD} code note="Führe den Befehl im Terminal aus. Mit dem Benutzergeltungsbereich steht die Verbindung in allen Projekten bereit." />
     <p>Starte Gemini CLI mit <code>gemini</code> und gib in der Sitzung diesen Befehl ein:</p>
-    <Keep title="Bei Pinto Notes anmelden" text="/mcp auth pinto-notes" code note="Schließe die Anmeldung im Browser ab und bestätige die Verbindung in Pinto Notes auf dem Mac." />
+    <Keep title="Bei Pinto Notes anmelden" text="/mcp auth pinto-notes" code note="Melde dich auf der Seite an, die sich im Browser öffnet, und wähle Allow." />
     <p>Google beschreibt den HTTP-Befehl und die Anmeldung in der <a href="https://geminicli.com/docs/tools/mcp-server/">Gemini-CLI-MCP-Anleitung</a>. Dieser Ablauf beruht auf der Dokumentation; für den Artikel wurde keine Verbindung live getestet.</p>
     <p>Du kannst stattdessen die Erweiterung aus Pintos README installieren:</p>
     <Keep title="Alternative: Pinto-Erweiterung installieren" text={EXTENSION} code note="Nutze diesen Weg oder den direkten Serverbefehl. Die folgenden Beispiele funktionieren mit beiden Verbindungen." />

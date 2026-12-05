@@ -14,7 +14,7 @@ const FAQ = [
     "No, unless you turned on Advanced protection before we retired it. Your notes are encrypted on your devices before they sync, and we keep a locked copy of your key so that signing in opens your notes on a new device. That means we could open your notes if we had to, for example under a court order, and so could someone who gets into your account.",
   ] },
   { q: "If the notes are encrypted, how can ChatGPT read them?", a: [
-    "When you approve an AI on your Mac, that connection gets a copy of your notes' key, locked with a key derived from that connection's own access token. We store only a hash of the token, so the copy can't be opened at rest; the AI sends the token with each request, and during that request our server unlocks the key in memory, reads the notes the AI asks for, and forgets the key when the request ends. Disconnecting deletes that copy.",
+    "When you allow an AI, that connection gets a copy of your notes' key, locked with a key derived from that connection's own access token. We store only a hash of the token, so the copy can't be opened at rest; the AI sends the token with each request, and during that request our server unlocks the key in memory, reads the notes the AI asks for, and forgets the key when the request ends. Disconnecting deletes that copy.",
   ] },
   { q: "Can an AI read my locked notes?", a: [
     "No. Locked notes are encrypted a second time with a key made from your notes password, which never leaves your devices. An AI sees only their titles.",
@@ -40,7 +40,7 @@ export default function Page() {
           { href: "#others", label: "Other apps" },
         ]}>
           <p>
-            Every note is encrypted on your iPhone or Mac before it syncs. We keep a locked copy of your key, so signing in opens your notes on a new device. When you approve ChatGPT or
+            Every note is encrypted on your iPhone or Mac before it syncs. We keep a locked copy of your key, so signing in opens your notes on a new device. When you allow ChatGPT or
             Claude, that connection gets its own locked copy of the key, which our server opens in memory only during the AI&apos;s
             requests. Locked notes stay out of reach of every AI. Disconnecting deletes the AI&apos;s copy at once.
           </p>
@@ -84,8 +84,8 @@ export default function Page() {
         ChatGPT and Claude run in the cloud, so something has to open your notes for them. Here&apos;s how it goes:
       </p>
       <ol>
-        <li>You start connecting from ChatGPT or Claude. A page on pintonotes.com asks you to sign in and shows a two-digit number.</li>
-        <li>Pinto Notes on your Mac asks whether to allow it. You type the number, choose Allow, and confirm with Touch ID or your Mac password.</li>
+        <li>You start connecting from ChatGPT or Claude. A page on pintonotes.com opens, and you sign in there with an email code, Google or Apple.</li>
+        <li>The page shows who is asking and what is shared, and you choose Allow. Our server opens its locked copy of your key to hand the connection its own. If the browser can&apos;t unlock your notes, you approve on your iPhone or Mac instead.</li>
         <li>That connection gets a copy of your notes&apos; key, locked with a key derived from its own access token. We keep only a hash of the token, so the copy stays locked at rest.</li>
         <li>The AI sends its token with each request. During that request, our server uses it to unlock the key in memory, reads the notes it asks for, encrypts any change it makes, and forgets the key when the request ends.</li>
         <li>Disconnect it in Settings, Connect an AI, and its copy of the key is deleted at once.</li>
@@ -145,7 +145,7 @@ export default function Page() {
         If you never want a server to see your text, a local setup is the stricter choice: Standard Notes with a local MCP server, or
         Obsidian with a plugin, works while that computer is on. If you want ChatGPT on your phone to add to a list while you&apos;re out,
         something in the cloud has to read it, and the question becomes who, when, and whether you can see and end it. Pinto Notes&apos;
-        answer is: only for an AI you approved on your own device, only during its requests, and never for locked notes.
+        answer is: only for an AI you allowed, only during its requests, and never for locked notes.
       </p>
       <p>
         <a href="/blog/best-ai-notes-app">Best AI notes app in 2026</a> compares how other apps handle AI. Apple Notes has no API, so its AI routes run through a Mac.

@@ -51,7 +51,7 @@ const UPDATE_PROMPT = `Read "Website search brief" in Pinto Notes again. Under D
 
 const FAQ = [
   { q: "How do I connect Pinto Notes to Cursor?", a: [
-    "Open the Add Pinto Notes to Cursor link on your Mac, confirm the server, then follow sign-in and choose Allow when Pinto Notes asks. The connection lets Cursor read and edit your notes.",
+    "Open the Add Pinto Notes to Cursor link on your Mac, confirm the server, then sign in on the pintonotes.com page that opens and choose Allow. The connection lets Cursor read and edit your notes.",
   ] },
   { q: "Where does Cursor store a notes MCP configuration?", a: [
     "Cursor documents .cursor/mcp.json inside a project and ~/.cursor/mcp.json for a setup available across projects. Add the pinto-notes entry to the existing mcpServers object if you already have other servers.",
@@ -96,7 +96,7 @@ export default function Page() {
       <ol>
         <li><a href={CURSOR_INSTALL}>Add Pinto Notes to Cursor</a>. The link fills in the server address.</li>
         <li>Confirm the server in Cursor and follow the sign-in prompts.</li>
-        <li>Choose Allow when Pinto Notes asks. This permits reading and editing.</li>
+        <li>Choose Allow on the pintonotes.com page. This permits reading and editing.</li>
       </ol>
       <p>
         The link uses the same configuration as Pinto Notes&apos; own Cursor install link.

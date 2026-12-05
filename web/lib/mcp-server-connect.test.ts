@@ -48,7 +48,7 @@ describe("the MCP server post's short answer (B59)", () => {
     expect(page).not.toMatch(/email and password/);
     expect(page).not.toMatch(/Pinto Notes on their Mac asks/);
     expect(page).toMatch(/signs up, with an email\s+code, Google or Apple/);
-    expect(page).toMatch(/Advanced protection/);
+    expect(page).toMatch(/If the browser can&apos;t unlock their notes, they approve in Pinto Notes on iPhone or Mac/);
   });
 
   it("says only what the connect page and the server do", () => {

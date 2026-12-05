@@ -48,13 +48,13 @@ Show me the note path when you finish.`;
 
 const FAQ = [
   { q: "What command connects Pinto Notes to Gemini CLI?", a: [
-    `Run gemini mcp add --scope user --transport http pinto-notes ${MCP_URL}. Start Gemini CLI, use /mcp auth pinto-notes to sign in, and approve the connection in Pinto Notes on your Mac.`,
+    `Run gemini mcp add --scope user --transport http pinto-notes ${MCP_URL}. Start Gemini CLI, use /mcp auth pinto-notes, then sign in on the pintonotes.com page that opens and choose Allow.`,
   ] },
   { q: "How can I check whether Gemini CLI found my notes tools?", a: [
     "Type /mcp inside Gemini CLI to inspect the server and its tools. Then ask it to find a note by its exact title and read it. Check the answer against that note in Pinto Notes.",
   ] },
   { q: "Can Gemini CLI append its result to a note from my iPhone?", a: [
-    "Once connected and approved, it can search, read and edit your Pinto Notes. Ask it to read the named note first, then append the result under a heading. The note syncs between your iPhone and Mac.",
+    "Once connected, it can search, read and edit your Pinto Notes. Ask it to read the named note first, then append the result under a heading. The note syncs between your iPhone and Mac.",
   ] },
 ];
 
@@ -63,7 +63,7 @@ export default function Page() {
     <PostPage
       slug="connect-notes-to-gemini-cli"
       intro={<>
-        Connect Gemini CLI to Pinto Notes over MCP, sign in and approve it on your Mac.
+        Connect Gemini CLI to Pinto Notes over MCP, then sign in and choose Allow in your browser.
         Then it can read a brief you wrote on your iPhone and add the session&apos;s result to the same note.
       </>}
       answer={
@@ -76,7 +76,7 @@ export default function Page() {
           <p>
             Run <code>gemini mcp add --scope user --transport http pinto-notes {MCP_URL}</code>,
             then sign in with <code>/mcp auth pinto-notes</code> inside Gemini CLI.
-            Choose Allow in Pinto Notes on your Mac to give the connection access to read and edit your notes.
+            On the pintonotes.com page that opens, choose Allow to give the connection access to read and edit your notes.
           </p>
           <PostCta slug="connect-notes-to-gemini-cli" position="answer" title="Give Gemini CLI your project notes">
             <p>Pinto Notes is a free download for Mac. Keep a brief on your iPhone, let Gemini CLI read it, then save the result in that note.</p>
@@ -87,7 +87,7 @@ export default function Page() {
     >
       <h2 id="connect">Connect Gemini CLI on your Mac</h2>
       <p>
-        These steps are for Gemini CLI in Terminal on a Mac. Install Pinto Notes and sign in first.
+        These steps are for Gemini CLI in Terminal on a Mac. You need a Pinto Notes account; the browser sign-in can make one.
         Use an installed Gemini CLI for the commands below.
       </p>
       <Keep title="Add the notes server" text={ADD} code
@@ -96,7 +96,7 @@ export default function Page() {
         Start Gemini CLI with <code>gemini</code>, then enter this inside its session:
       </p>
       <Keep title="Sign in to Pinto Notes" text="/mcp auth pinto-notes" code
-        note="Complete the browser sign-in, then approve the connection when Pinto Notes asks on your Mac." />
+        note="Sign in on the page that opens in your browser, then choose Allow." />
       <p>
         Google documents the HTTP command and sign-in in its{" "}
         <a href="https://geminicli.com/docs/tools/mcp-server/" rel="noopener">Gemini CLI MCP guide</a>.
@@ -150,7 +150,7 @@ export default function Page() {
         For the extension, use the name shown in its server list.
       </p>
       <p>
-        Complete Pinto&apos;s approval before asking for a note. Allow covers reading and editing.
+        Choose Allow on the Pinto Notes page before asking for a note. One Allow covers reading and editing.
         If the connection works but a title matches several notes, ask for their paths and pick the right one before an edit.
       </p>
       <p>

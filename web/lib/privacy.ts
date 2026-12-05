@@ -4,6 +4,8 @@
 /// for a standard account on top of it. Every claim about encryption on the site is
 /// in this file, so the page and the home page can't say more than it does.
 
+import { ON_DEVICE } from "./facts";
+
 export const PRIVACY_PATH = "/privacy-security";
 
 /// `short` is the one sentence the page's row of promises shows; `text` is the whole fact.
@@ -12,7 +14,7 @@ export type Fact = { title: string; text: string; short: string };
 /// The short list the Privacy & Security page opens with.
 export const FACTS: Fact[] = [
   { title: "Encrypted on your devices", text: "Your notes are encrypted on your devices before they sync. We keep a locked copy of your key so that signing in opens your notes on a new device. That means we could open your notes if we had to, for example under a court order, and so could someone who gets into your account." , short: "Encrypted on your devices before they sync. We keep a locked copy of your key." },
-  { title: "AI only with your approval", text: "An AI app can read your notes only after you approve it on your iPhone or Mac. While it works, our server opens the notes it asks for in memory. Disconnect it at any time.", short: "An AI reads your notes only after you approve it on your device." },
+  { title: "AI only with your approval", text: "An AI app can read your notes only after you sign in on pintonotes.com/connect and choose Allow for it. While it works, our server opens the notes it asks for in memory. Disconnect it at any time.", short: "An AI reads your notes only after you sign in and allow it." },
   { title: "No ads, no tracking in the app", text: "No ads and no tracking in the apps. They count a few things on our own server, and from the App Store version 1.2 and the Mac download 1.2.3 they send error reports and a few usage counts, never your notes, to PostHog in the EU; one switch in Settings turns the reports off. This website counts page views and where visitors came from, clicks and how far pages are scrolled, without profiles, without cookies unless you accept them, and never on shared notes, and Mac downloads as daily totals. We never sell or share your data.", short: "No ads and no tracking in the apps. We never sell or share your data." },
   { title: "Stored in the EU", text: "Your encrypted notes and files are kept in Frankfurt, Germany.", short: "Your encrypted notes and files are kept in Frankfurt, Germany." },
 ];
@@ -60,8 +62,8 @@ export const READABLE: string[] = [
 
 /// "When you connect an AI" on the Privacy & Security page.
 export const AI_ACCESS: Item[] = [
-  { label: "You approve it on your device.", text: "Your iPhone or Mac asks you, and you type the number the page you started on shows there. With no device nearby, you can approve in the browser with your recovery key, if you saved one." },
-  { label: "Our server opens your notes for it.", text: "Approving gives that AI connection a copy of your notes' key, locked with a key derived from that connection's access token. We store only a hash of the token; the token itself arrives with each of the AI's requests. During each request our server unlocks your whole notes' key in memory, reads the notes the AI asks for, and forgets the key when the request ends." },
+  { label: "You allow it in the browser.", text: `The AI app opens pintonotes.com/connect. You sign in, see who is asking and what is shared, and choose Allow once. If the browser can't unlock your notes, you approve ${ON_DEVICE} instead, or in the browser with your recovery key, if you saved one.` },
+  { label: "Our server opens your notes for it.", text: "Allowing it gives that AI connection a copy of your notes' key, locked with a key derived from that connection's access token. We store only a hash of the token; the token itself arrives with each of the AI's requests. During each request our server unlocks your whole notes' key in memory, reads the notes the AI asks for, and forgets the key when the request ends." },
   { label: "Our hosts carry that text.", text: "For AI requests, the text of the notes the AI reads or writes, and its access tokens, pass through Vercel and Supabase in readable form on their way. Neither stores your notes." },
   { label: "Locked notes stay locked.", text: "An AI sees only their titles, never their text." },
 ];

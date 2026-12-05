@@ -1,4 +1,4 @@
-import { MCP_URL, OLD_MCP_URL_STAYS } from "@/lib/facts";
+import { CHATGPT_PLUGIN_URL, MCP_URL, ON_DEVICE, OLD_MCP_URL_STAYS } from "@/lib/facts";
 import { APP_STORE_LIVE, NOTE_APPS_LIVE, SUPPORT_EMAIL } from "@/lib/site";
 /// The Help page's questions. Short answers, accurate to the app as it ships. `more` links the
 /// blog post that covers the question in full.
@@ -13,10 +13,10 @@ export const FAQ: QA[] = [
     "On iPhone, share a note from Apple Notes to Pinto Notes. Or import on your Mac, and everything shows up on your iPhone a second later.",
   ], more: { href: "/blog/import-your-notes", text: "How to move from Apple Notes, step by step" } },
   { id: "connect", q: "How do I connect ChatGPT, Claude, Claude Code or Codex?", a: [
-    "Claude: Amber Notes is in Claude's connector directory. Open https://claude.ai/directory/amber-notes, choose Connect to Claude, then Allow in Pinto Notes. Do it once, on claude.ai or in the Claude desktop app, and Claude's phone apps can use it too.",
-    "ChatGPT: in Pinto Notes, open Settings → Connect an AI, pick ChatGPT and follow the steps, on chatgpt.com, which is where OpenAI documents custom apps.",
+    "Claude: Amber Notes is in Claude's connector directory. Open https://claude.ai/directory/amber-notes, choose Connect to Claude, then sign in and choose Allow. Do it once, on claude.ai or in the Claude desktop app, and Claude's phone apps can use it too.",
+    `ChatGPT: Pinto Notes is in ChatGPT's plugin directory. Open ${CHATGPT_PLUGIN_URL} and connect it, then sign in and choose Allow. In Pinto Notes, Settings → Connect an AI → ChatGPT opens the same page.`,
     `Adding it yourself, or Claude doesn't show the listing? The address is ${MCP_URL}; in Claude, add it as a custom connector. ${OLD_MCP_URL_STAYS}`,
-    "When ChatGPT or Claude asks for permission, sign in on the page that opens, then approve on your iPhone or Mac: type the number the page shows and choose Allow. No device nearby? If you saved a recovery key, you can use it on that page.",
+    `When your AI asks for permission, pintonotes.com/connect opens in your browser. Sign in, or sign up, with an email code, Google or Apple, and choose Allow. One Allow lets it read and edit your notes, except locked notes. If the browser can't unlock your notes, you approve ${ON_DEVICE} instead.`,
     "Claude Code gets a one-line command with a token of its own, and Codex a few lines for its config file. Any other app that supports MCP connects with the address and a sign-in too.",
   ], more: { href: "/blog/connect-chatgpt-to-your-notes", text: "How to connect ChatGPT to your notes" } },
   { id: "ai-tools", q: "Can I use Pinto Notes in Gemini CLI or VS Code?", a: [
@@ -26,7 +26,7 @@ export const FAQ: QA[] = [
     "Only in a limited way, and only on a Mac: Apple Notes has no public API, so AI apps can't reach your notes in iCloud. Pinto Notes has an MCP server built in, so once you import your notes, ChatGPT and Claude can use them from any device.",
   ], more: { href: "/blog/best-ai-notes-app", text: "The best AI notes apps, compared" } },
   { id: "ai-access", q: "Can my AI see all my notes?", a: [
-    "Only once you connect it and approve it on your iPhone or Mac. Then it can read and edit every note except locked ones: our server opens the notes it asks for in memory, during its requests. Every change an AI makes keeps the previous version, and you can disconnect any assistant in Settings at any time.",
+    "Only once you connect it and choose Allow on pintonotes.com/connect. Then it can read and edit every note except locked ones: our server opens the notes it asks for in memory, during its requests. Every change an AI makes keeps the previous version, and you can disconnect any assistant in Settings at any time.",
   ], more: { href: "/blog/mcp-server", text: "How the Pinto Notes MCP server works" } },
   { id: "free", q: "Is it free?", a: [
     "Yes. Pinto Notes is free, with no ads and no tracking in the app. It's also open source, so anyone can read the code.",

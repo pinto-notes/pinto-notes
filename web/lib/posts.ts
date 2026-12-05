@@ -704,8 +704,9 @@ export const posts: Post[] = [
     excerpt: "Where ChatGPT can reach your notes today (Apple Notes, Notion, Drive), where it stops, and the setup that lets its changes land in your notes.",
     category: "Guides",
     date: "2026-09-30",
-    updated: "2026-10-28",
-    image: SHOTS.connectChatGPT,
+    updated: "2026-12-05",
+    // B60 (5 Dec 2026): not SHOTS.connectChatGPT, which shows the old in-app steps; the page's own picture is the plugin page.
+    image: SHOTS.aiEdit,
     thumb: cover("harbor", "app-connect-chatgpt-to-your-notes", 1600, 1000, "A Groceries note in Pinto Notes on a Mac with five lines ChatGPT added, on a painted sea"),
     draft: false,
   },

@@ -1,4 +1,4 @@
-import { CLAUDE_DIRECTORY_URL, FACTS, MCP_URL, OLD_MCP_URL_STAYS, WHAT_IT_IS } from "./facts";
+import { CHATGPT_PLUGIN_URL, CLAUDE_DIRECTORY_URL, FACTS, MCP_URL, OLD_MCP_URL_STAYS, WHAT_IT_IS } from "./facts";
 import { GITHUB_URL } from "./github";
 import { published } from "./posts";
 import { searchTitle, templates } from "./templates";
@@ -25,12 +25,12 @@ function summary(): string[] {
     "",
     `- MCP server (Streamable HTTP, OAuth 2.1 sign-in or a bearer access token): ${MCP_URL}`,
     `- ${OLD_MCP_URL_STAYS}`,
-    "- ChatGPT: add it as your own app in Developer mode (Plus, Pro, Business, Enterprise or Edu, on the web), choose OAuth, then Allow in Pinto Notes.",
-    `- Claude: open ${CLAUDE_DIRECTORY_URL} (Pinto Notes in Claude's connector directory), choose Connect to Claude, then Allow in Pinto Notes. Fallback: add ${MCP_URL} as a custom connector (every plan; the free plan includes one).`,
+    `- ChatGPT: open ${CHATGPT_PLUGIN_URL} (Pinto Notes in ChatGPT's plugin directory) and connect it, then sign in on pintonotes.com/connect and choose Allow.`,
+    `- Claude: open ${CLAUDE_DIRECTORY_URL} (Pinto Notes in Claude's connector directory), choose Connect to Claude, then sign in on pintonotes.com/connect and choose Allow. Fallback: add ${MCP_URL} as a custom connector (every plan; the free plan includes one).`,
     "- Claude Code and Codex: an access token from Pinto Notes, Settings, Connect an AI, sent as an Authorization header.",
     "- Claude Code plugin: `claude plugin marketplace add pinto-notes/pinto-notes`, then `claude plugin install amber-notes`, then sign in from /mcp.",
     `- Codex, Gemini CLI and VS Code: one command each at ${SITE_URL}/blog/mcp-server#install; each signs in with OAuth in the browser.`,
-    "- Any other app that supports MCP: add the server address and sign in, then Allow in Pinto Notes.",
+    "- Any other app that supports MCP: add the server address, then sign in on pintonotes.com/connect and choose Allow.",
     `- Full details: ${SITE_URL}/blog/mcp-server`,
     "",
     "## Pinto Notes with your AI, or instead of another notes app",
