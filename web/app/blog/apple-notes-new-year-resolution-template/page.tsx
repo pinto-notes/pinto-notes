@@ -94,6 +94,7 @@ export default function Page() {
           ]} /></li>
       </Steps>
       <p>To see which days you kept each one, use the <a href="/blog/apple-notes-habit-tracker">Apple Notes habit tracker</a> instead: a note for each week and a heading for each day, so last week&apos;s ticks stay.</p>
+      <p>To write a few lines about how each day went, keep an <a href="/blog/apple-notes-journal-template">Apple Notes journal</a> next to your resolutions: four short questions and one entry a day.</p>
       <p>More for Apple Notes: <a href="/blog/iphone-notes-goals-template">goals for the year, week by week</a> and <a href="/blog/apple-notes-checklist-template">a daily checklist</a>.</p>
     </PostPage>
   );

@@ -100,6 +100,7 @@ export default function Page() {
           ]} /></li>
       </Steps>
       <p>For habits you do every day, not a few times a week, use the <a href="/blog/apple-notes-habit-tracker">Apple Notes habit tracker</a>: one note a week, with your habits under each day.</p>
+      <p>To look back on how each week went, keep a <a href="/blog/apple-notes-journal-template">journal in Apple Notes</a>: a few lines a day under four short questions.</p>
       <p>More for Apple Notes: <a href="/blog/apple-notes-new-year-resolution-template">new year resolutions to tick each day</a> and <a href="/blog/apple-notes-planner-template">a weekly planner</a>.</p>
     </PostPage>
   );

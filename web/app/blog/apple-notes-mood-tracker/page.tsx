@@ -75,7 +75,8 @@ export default function Page() {
       </Steps>
       <p>This is a diary of how you felt, not a health tool. If low days keep piling up, talk to a doctor.</p>
       <p>To tick habits as well as rate the day, use the <a href="/blog/apple-notes-habit-tracker">Apple Notes habit tracker</a>: a checklist for each day of the week, in one note.</p>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-journal-template">a daily journal</a>, <a href="/blog/apple-notes-bullet-journal-template">a bullet journal with a mood tracker</a> and <a href="/blog/apple-notes-tables">what tables in Notes can and can&apos;t do</a>.</p>
+      <p>To write about the day as well as rate it, keep a <a href="/blog/apple-notes-journal-template">journal in Apple Notes</a>: four short questions and a few lines each evening.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-bullet-journal-template">a bullet journal with a mood tracker</a> and <a href="/blog/apple-notes-tables">what tables in Notes can and can&apos;t do</a>.</p>
     </PostPage>
   );
 }

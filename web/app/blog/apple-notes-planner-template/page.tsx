@@ -142,7 +142,8 @@ export default function Page() {
       <PostCta slug="apple-notes-planner-template" position="today" look="plain" title="Want a new planner page each day, ready to fill?">
         <p>Pinto Notes is free. Paste the daily planner once, pick it in Settings, and each new day starts from it.</p>
       </PostCta>
-      <p>More for Apple Notes: <a href="/blog/apple-notes-to-do-list-template">a simple to-do list</a>, <a href="/blog/apple-notes-meeting-notes-template">meeting notes with action items</a>, <a href="/blog/apple-notes-habit-tracker">a habit tracker</a>, <a href="/blog/iphone-notes-goals-template">goals with weekly steps</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
+      <p>To write about each day once it&apos;s done, keep an <a href="/blog/apple-notes-journal-template">Apple Notes journal</a> next to your planner: four short questions and one entry a day.</p>
+      <p>More for Apple Notes: <a href="/blog/apple-notes-meeting-notes-template">meeting notes with action items</a>, <a href="/blog/apple-notes-habit-tracker">a habit tracker</a>, <a href="/blog/iphone-notes-goals-template">goals with weekly steps</a> and <a href="/blog/apple-notes-templates">five more templates</a>.</p>
     </PostPage>
   );
 }
