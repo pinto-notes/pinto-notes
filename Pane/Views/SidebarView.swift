@@ -1931,10 +1931,14 @@ private struct FolderTree: View {
             // in one row, seen on the Air on 9 November 2026).
             tree
             #else
-            if folder.liveChildren.isEmpty {
-                label
-            } else {
-                tree
+            // A folder with folders inside is its own row, and they are rows under it while its
+            // arrow has them open. A DisclosureGroup's row on iPhone only opened and closed: a tap
+            // never showed the folder's own notes (a user, 7 December 2026; Notes opens it).
+            label
+            if expanded {
+                ForEach(folder.liveChildren) { child in
+                    FolderTree(folder: child, files: files, selection: $selection, naming: $naming, drops: drops, targeted: targeted, actions: actions, notesID: notesID, depth: depth + 1, picked: picked)
+                }
             }
             #endif
         }
@@ -2011,6 +2015,10 @@ private struct FolderTree: View {
                 FolderDropIcon(drops: drops, id: folder.id, selected: selected)
             }
             .sidebarRowLabel()
+            #if os(iOS)
+            // Folders inside another sit under it, one step to the right per level.
+            .padding(.leading, CGFloat(depth) * 18)
+            #endif
             .rowAccessibility(folder.name, count: listed ?? 0, files: files[folder.id] ?? 0)
             .background { FolderDropFill(drops: drops, id: folder.id, reach: Hover.sidebarReach(depth: depth)) }
         }
@@ -2080,14 +2088,40 @@ private struct FolderTree: View {
     private func rowText(selected: Bool, hovering: Bool, listed: Int?) -> some View {
         SidebarRowText(title: folder.name, selected: selected) {
             HoverSwap(on: hovering, help: "Folder options") {
-                if let listed {
-                    Text(listed + (files[folder.id] ?? 0), format: .number)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                // The arrow sits before the count, so every row's count lines up.
+                HStack(spacing: 0) {
+                    #if os(iOS)
+                    if !folder.liveChildren.isEmpty { arrow }
+                    #endif
+                    if let listed {
+                        Text(listed + (files[folder.id] ?? 0), format: .number)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
                 }
             } items: { macMenu }
         }
     }
+
+    #if os(iOS)
+    /// Shows or hides the folders inside; a tap anywhere else on the row opens the folder.
+    private var arrow: some View {
+        Button {
+            withAnimation(.snappy) { expanded.toggle() }
+        } label: {
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tint)
+                .rotationEffect(.degrees(expanded ? 90 : 0))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .padding(.vertical, -12)
+        .accessibilityLabel(expanded ? "Hide folders in \(folder.name)" : "Show folders in \(folder.name)")
+        .accessibilityIdentifier("folder.\(folder.name).arrow")
+    }
+    #endif
 
     /// The folder's menu on the Mac: a right-click, or its ••• under the pointer.
     private var macMenu: some View {
