@@ -92,3 +92,12 @@ otter.ai
 www.craft.do
 getupnote.com
 www.goodnotes.com
+andyfrisella.com              # blog: link to the 75 Hard rules (75 Hard template post)
+suggestqueries.google.com     # blog: source comments only (search suggestions read when writing posts)
+notesnook.com                 # blog: links in the notes apps with MCP comparison
+mcp.notion.com                # blog: Notion's MCP address, shown as text in the MCP comparison
+plaid.com                     # blog: link to Plaid's Claude post (budget tracker post)
+www.expensebot.ai             # blog: link in the budget tracker post's comparison table
+cursor.com                    # blog and an app comment: Cursor's MCP docs (Connect to Cursor post)
+prod.cursor.com               # blog: source comment only (Cursor's docs mirror)
+google-gemini.github.io       # blog: source comment only (Gemini CLI's MCP guide)
