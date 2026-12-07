@@ -620,7 +620,7 @@ export const posts: Post[] = [
     excerpt: "A workout log for Apple Notes, ready to paste in: your program, a checklist of sets per training day and your personal bests. How to use it in the gym, and where it stops.",
     category: "Apple Notes",
     date: "2026-11-19",
-    updated: "2026-11-19",
+    updated: "2026-12-07",
     image: { src: "/blog/launch/workout-log-note.webp", alt: "A Workout log note in Pinto Notes on a Mac: a Sessions table with a row per session and a Personal bests list below it.", width: 1520, height: 1020, window: false, title: "Workout log" },
     thumb: cover("dunes", "workout-log", 1600, 1000, "A paper dumbbell and a small orange stopwatch beside a checklist card with two sets ticked"),
     draft: false,

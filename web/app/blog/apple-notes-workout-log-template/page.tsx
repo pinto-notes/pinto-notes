@@ -14,6 +14,12 @@ export const metadata = postMetadata("apple-notes-workout-log-template", { title
 // (Legs, Push, Pull), Monday's legs and Wednesday's bench press logged as sessions, and the sessions that set the same four
 // bests (squat 2 Nov, bench 4 Nov, 5 km run 5 Nov, deadlift 6 Nov), seen on Wednesday 25 November: Today on a Mac, Progress
 // with the personal bests on iPhone. Drawn by scripts/blog-side-by-side-apps.ts (workout-log) with the render service's code.
+// 7 December 2026, experiment B62 (blog-growth research/workout-log-deep-pass-2026-12-07.md): 5 of 7 entrants in 28 days were on
+// an iPhone, the longest stay was 22 s, 1 copied and none clicked the card, which sold the log only through an AI. The rival
+// results for these searches are gym apps that show what you lifted last time and find your records. The workout log does that
+// with no AI: Today shows the next workout with "Last: 100 kg × 5" beside each exercise, Start opens the session filled in with
+// last time's sets, and Log session says "Logged Legs. New best: Squat." (workout-log.app/docs/README.md, src/screens/today.tsx,
+// src/components/session-sheet.tsx, tests/app.test.tsx). The card, the Pinto side's line and the last answer now say that.
 
 const TEMPLATE = `# Workout log, week of 23 November
 
@@ -55,7 +61,7 @@ const FAQ = [
     "Keep a Personal bests list at the bottom of the note and change a line when you beat it, with the date. Notes won't spot a new best for you, so check the list after each session.",
   ] },
   { q: "Is there a workout log that keeps my bests for me?", a: [
-    "Pinto Notes has a free workout log template, a small app in a note: your plan, every session, and the personal bests it works out from them. Tell ChatGPT or Claude what you did after training and it logs the session and tells you if it was a best.",
+    "Pinto Notes has a free workout log template, a small app in a note: your plan, every session, and the personal bests it works out from them. Tap Start and your next workout opens with the sets you did last time. Your AI can log a session for you too, and tell you if it was a best.",
   ] },
 ];
 
@@ -69,13 +75,14 @@ export default function Page() {
         <Keep title="Workout log for Apple Notes" text={TEMPLATE} fold={10}
           note={<PasteSteps />} />
         {/* Experiment B39: the download card back on the first screen, under the template. */}
-        <PostCta slug="apple-notes-workout-log-template" position="answer" title="Want your bests spotted for you?">
-          <p>Pinto Notes&apos; free workout log works out your personal bests from every session. Tell your AI what you lifted and it logs it.</p>
+        {/* Experiment B62: the card sells what the log does in the gym, with no AI. */}
+        <PostCta slug="apple-notes-workout-log-template" position="answer" title="Want last time's weights filled in?">
+          <p>Pinto Notes&apos; free workout log opens your next workout with the sets you did last time. Change a number, tap Log session, and it tells you when you set a new best.</p>
         </PostCta>
         <SideBySide slug="apple-notes-workout-log-template"
           apple={{ src: "/blog/side-by-side/workout-log-template-apple-notes", width: 800, height: 1186, line: "Ticks the sets. Spotting a new best is up to you.",
             alt: "The workout template in Apple Notes on macOS 27: the program, Monday's three sets and Wednesday's bench press ticked, Friday's sets open, and four personal bests." }}
-          pinto={{ title: "The same week in Pinto Notes", line: "Logs every session and works out your bests. Tell your AI what you lifted and it logs it.",
+          pinto={{ title: "The same week in Pinto Notes", line: "Opens your next workout with last time's weights, and works out your bests. Your AI can log a session too.",
             alt: "The same week in the Pinto Notes workout log app on Wednesday 25 November: 2 of 3 sessions done, Pull next with last time's weights, and the same personal bests.",
             phone: { src: "/blog/side-by-side/workout-log-pinto-phone", width: 780, height: 1688 },
             desk: { src: "/blog/side-by-side/workout-log-pinto-mac", width: 1526, height: 1280 },
