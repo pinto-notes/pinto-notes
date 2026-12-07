@@ -272,9 +272,19 @@ async function unsubmit(platform: string) {
 }
 
 async function setVersion(platform: string, want: string) {
+  const { copyright } = await appInfoValues();
+  // A patch after a release: nothing is in preparation yet, so the version is made (as App Store
+  // Connect's "+" does), with manual release.
+  const open = (await versions()).some((x) => x.attributes.platform === platform && x.attributes.appStoreState !== "READY_FOR_SALE");
+  if (!open) {
+    if (APPLY) await call("POST", "/v1/appStoreVersions", { data: { type: "appStoreVersions",
+      attributes: { platform, versionString: want, copyright, releaseType: "MANUAL" },
+      relationships: { app: { data: { type: "apps", id: APP_ID } } } } });
+    change(`${platform} version ${want} created (copyright, manual release)`);
+    return;
+  }
   const v = await versionOf(platform);
   mustBeEditable(v);
-  const { copyright } = await appInfoValues();
   const attrs: J = {};
   if (v.attributes.versionString !== want) attrs.versionString = want;
   if (v.attributes.copyright !== copyright) attrs.copyright = copyright;
