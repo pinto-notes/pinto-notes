@@ -88,6 +88,55 @@ import UIKit
         #expect(inAll, "after a tap on All Notes the screens were \(Self.titles(in: window))")
     }
 
+    /// iPhone 1.4 (a user, 7 December 2026): "I have notes in a folder that also has subfolders. In
+    /// the mobile app's folder selection screen I can't click on that folder to see the notes it
+    /// contains like I can on desktop, I can only expand/collapse the subfolders." In Notes a tap on
+    /// a folder with folders inside opens its notes; its arrow opens and closes the folders inside.
+    @Test func aTapOnAFolderWithFoldersInsideOpensIt() async throws {
+        await PhoneScreenTurn.take()
+        defer { PhoneScreenTurn.give() }
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let c = try ModelContainer(for: Folder.self, Note.self, Pane.Attachment.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        Seed.ensureLibrary(c.mainContext, demo: false, welcome: false)
+        let work = c.mainContext.createFolder(named: "Work")
+        let clients = c.mainContext.createFolder(named: "Clients", parent: work)
+        _ = c.mainContext.createNote(in: .folder(work.id), body: "Plans\n\nShip it")
+        _ = c.mainContext.createNote(in: .folder(clients.id), body: "Acme\n\nCall back")
+        try? c.mainContext.save()
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 402, height: 874)
+        window.rootViewController = UIHostingController(rootView: RootView().modelContainer(c).environment(SetupStore()))
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+
+        _ = await Self.until { Self.titles(in: window).count > 1 }
+        for _ in 0..<2 where Self.titles(in: window).count > 1 {
+            try? await Task.sleep(for: .milliseconds(500))
+            Self.back(in: window)
+        }
+        let onFolders = await Self.until { Self.titles(in: window) == ["Folders"] }
+        #expect(onFolders, "Back left \(Self.titles(in: window))")
+        guard onFolders else { return }
+        try? await Task.sleep(for: .milliseconds(600))
+
+        // The folders' rows: All Notes, Notes, Work, and Clients inside Work.
+        _ = try await Self.waitFor("Clients' row, under Work", in: window) { Self.row(3, in: $0) }
+        Attachment.record(UIGraphicsImageRenderer(bounds: window.bounds).pngData { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }, named: "folders.png")
+        let workRow = try await Self.waitFor("Work's row", in: window) { Self.row(2, in: $0) }
+        Self.tap(workRow)
+        let inWork = await Self.until { Self.titles(in: window).last == "Work" }
+        #expect(inWork, "after a tap on Work (it has Clients inside) the screens were \(Self.titles(in: window))")
+        guard inWork else { return }
+        let plans = try await Self.waitFor("the note Plans", in: window) { Self.row(0, in: $0) }
+        Self.tap(plans)
+        let opened = await Self.until { Self.textViews(in: window).contains { $0.text.hasPrefix("Plans") } }
+        #expect(opened, "Work's note didn't open; screens \(Self.titles(in: window))")
+        Self.back(in: window)
+        _ = await Self.until { Self.titles(in: window).last == "Work" && !Self.textViews(in: window).contains { $0.text.hasPrefix("Plans") } }
+        try? await Task.sleep(for: .milliseconds(400))
+        Attachment.record(UIGraphicsImageRenderer(bounds: window.bounds).pngData { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }, named: "work-notes.png")
+    }
+
     // MARK: - Driving the hosted list, without touches
 
     /// A row of the list on screen.
