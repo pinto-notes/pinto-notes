@@ -344,7 +344,7 @@ export const posts: Post[] = [
     excerpt: "A recipe template for Apple Notes, ready to paste in: servings and time, the ingredients as a checklist and numbered steps, plus an index note to find every recipe again.",
     category: "Apple Notes",
     date: "2026-11-20",
-    updated: "2026-11-20",
+    updated: "2026-12-08",
     image: { src: "/blog/launch/recipe-note.webp", alt: "A Lentil soup with lemon note in Pinto Notes on a Mac: the ingredients as a checklist and three numbered steps.", width: 1520, height: 776, window: false, title: "Lentil soup with lemon" },
     thumb: cover("rose", "recipe", 1600, 1000, "A paper soup bowl with a lemon slice and a wooden spoon beside a recipe card with two items ticked"),
     draft: false,
