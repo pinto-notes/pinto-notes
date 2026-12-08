@@ -13,6 +13,11 @@ export const metadata = postMetadata("apple-notes-recipe-template", { title: "Ap
 // lists). Format, More, Uncheck All and Edit, Add Link are from Apple's Notes guides, as the post said before.
 // Pinto Notes: a recipe as the recipe box template saves it (content/templates/recipe-box.json, its demo's sub-note), with the
 // same words and the same two ticks, drawn by the Mac app offscreen (PaneTests/HIG/BlogSnapshots.swift, appleNotesSideBySideMore).
+// 8 December 2026, experiment B64 (blog-growth research/recipe-deep-pass-2026-12-08.md): 5 human entrants in 28 days (3 on an
+// iPhone), 0 copies, 0 card clicks, and the two who read furthest scrolled past the template to the questions. The searches
+// return recipe apps (Paprika, Mela, Crouton) that lead with saving a recipe from a website and scaling it. The recipe box does
+// both through your AI: its prompt keeps the recipe "without the life story", and its asks include "Halve the lentil soup for
+// two." (content/templates/recipe-box.json). The card and the last answer now say that.
 
 const TEMPLATE = `# Lentil soup with lemon
 
@@ -60,7 +65,7 @@ const FAQ = [
     "Not by itself. Notes can do sums you type with Math Results, but it won't halve a list of ingredients. You change each amount by hand.",
   ] },
   { q: "Is there a recipe app that works like Apple Notes?", a: [
-    "Pinto Notes looks and works like Apple Notes and has a free recipe box template. Paste a recipe into ChatGPT or Claude and it saves a clean copy with the ingredients as a checklist, then files it in your box.",
+    "Pinto Notes is a free notes app with a recipe box template. Paste a recipe from any website into your AI and it saves just the recipe, with the ingredients as a checklist, then files it in your box. Your AI can halve a recipe for two, or find one that uses what you have.",
   ] },
 ];
 
@@ -74,8 +79,9 @@ export default function Page() {
         <Keep title="Recipe for Apple Notes" text={TEMPLATE} fold={10}
           note={<PasteSteps />} />
         {/* Experiment B39: the download card back on the first screen, under the template. */}
-        <PostCta slug="apple-notes-recipe-template" position="answer" title="Want recipes that tidy themselves?">
-          <p>Paste a recipe into your AI and Pinto Notes&apos; free recipe box saves a clean copy, with the ingredients as a checklist.</p>
+        {/* Experiment B64: the card sells what recipe apps lead with, saving a recipe from a website and scaling it. */}
+        <PostCta slug="apple-notes-recipe-template" position="answer" title="Saving recipes from websites?">
+          <p>Paste one into your AI and Pinto Notes&apos; free recipe box keeps just the recipe, without the life story: servings, ingredients to tick off and short steps. Ask it to halve one for two.</p>
         </PostCta>
         <SideBySide slug="apple-notes-recipe-template"
           apple={{ src: "/blog/side-by-side/recipe-template-apple-notes", width: 937, height: 833, line: "Holds the recipe. You type it out and tidy it yourself.",
