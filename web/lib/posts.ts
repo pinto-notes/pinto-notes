@@ -356,7 +356,7 @@ export const posts: Post[] = [
     excerpt: "A grocery list for Apple Notes, ready to paste in: a heading per aisle with the items as checklists. How to share it, when Reminders is better, and a list that sorts itself.",
     category: "Apple Notes",
     date: "2026-11-20",
-    updated: "2026-12-02",
+    updated: "2026-12-09",
     image: { src: "/blog/launch/grocery-list-note.webp", alt: "A Grocery list note in Pinto Notes on a Mac: a checklist under a heading for each aisle.", width: 1520, height: 1444, window: false, title: "Grocery list" },
     thumb: cover("slate", "grocery", 1600, 1000, "A paper shopping basket with an apple beside a checklist card, a carrot and an egg"),
     draft: false,
