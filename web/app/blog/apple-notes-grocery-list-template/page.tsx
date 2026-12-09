@@ -24,6 +24,13 @@ export const metadata = postMetadata("apple-notes-grocery-list-template", { titl
 // no collaborating on a locked note. Reminders Groceries list type from iOS 17: support.apple.com/105086 (11 Dec 2025).
 // Pinto line checked against content/templates/grocery-list.json (the prompt files each item under its aisle heading, even
 // from one long sentence).
+// 9 December 2026, experiment B65 (blog-growth research/grocery-deep-pass-2026-12-09.md): 3 entrants in 7 days, 0 card clicks
+// (PostHog's read key was refused, so no 28-day funnel). The card sold sorting by aisle through your AI, and this page's own
+// answer says Reminders' Groceries list sorts by category for free. The rivals (AnyList, OurGroceries, Bring!) also lead with
+// adding a recipe's ingredients to the list in one tap, which neither Notes nor Reminders does. Pinto's meal plan app does it
+// with no AI: dinners' ingredients make one list by aisle, less the cupboard, and Had before brings a dinner's ingredients back
+// (content/templates/meal-plan.app, its tests: "builds one list from the dinners", "starts a dinner from one you've had
+// before"). The card and the last answer now say that. The B54 links, question heading and shopping-list wording are unchanged.
 
 const TEMPLATE = `# Grocery list
 
@@ -66,7 +73,7 @@ const FAQ = [
     "Yes. On iPhone, tap the Share button, then Share a Link, and leave it on People you choose can edit. Add more people with the Collaborate button, then Manage Shared Note, then Add Participant. On iOS 26 it's Share, then Collaborate. Everyone needs an Apple Account, and a locked note can't be shared to edit. Ticks and new items show up for everyone.",
   ] },
   { q: "Is there a grocery list that sorts itself?", a: [
-    "Pinto Notes has a free grocery list template sorted by aisle. Tell your AI what you need, even in one long sentence, and it files each item under its aisle.",
+    "Pinto Notes has a free meal plan that writes the grocery list from the week's dinners, by aisle, and leaves off what's always in the cupboard. Its free grocery list template is sorted by aisle too: tell your AI what you need, even in one long sentence, and it files each item under its aisle.",
   ] },
 ];
 
@@ -82,8 +89,9 @@ export default function Page() {
         <Keep title="Grocery list for Apple Notes" text={TEMPLATE} fold={10}
           note={<PasteSteps />} />
         {/* Experiment B39: the download card back on the first screen, under the template. */}
-        <PostCta slug="apple-notes-grocery-list-template" position="answer" title="Want a grocery list that sorts itself by aisle?">
-          <p>Tell your AI what you need, in one sentence, and Pinto Notes&apos; free grocery list puts each thing under its aisle.</p>
+        {/* Experiment B65: the card sells the list made from the week's dinners, with no AI. */}
+        <PostCta slug="apple-notes-grocery-list-template" position="answer" title="Shopping for the week's dinners?">
+          <p>Add them to Pinto Notes&apos; free meal plan and it writes the grocery list for you, by aisle, without what&apos;s always in the cupboard. Next week, pick a dinner you&apos;ve had before and its groceries come with it.</p>
         </PostCta>
         <SideBySide slug="apple-notes-grocery-list-template"
           apple={{ src: "/blog/side-by-side/grocery-list-template-apple-notes", width: 489, height: 1283, line: "Holds the list. You put each thing under its aisle.",
