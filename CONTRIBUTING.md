@@ -60,10 +60,15 @@ The tests are four test targets, so a test edit compiles only its own: `PaneTest
 ## The backend and the AI server
 
 ```sh
-deno test --allow-all supabase/functions/_shared/ supabase/functions/mcp/*.pglite.test.ts supabase/functions/mcp/notes.test.ts
+scripts/server-test.sh                                        # every server unit test
+scripts/server-test.sh supabase/functions/mcp/notes.test.ts   # just one file
 ```
 
-The `*.pglite.test.ts` tests run every migration in an in-process Postgres, so they don't need Docker. The `*.e2e.test.ts` tests need the local stack (`scripts/mcp-e2e.sh`).
+The script finds the tests rather than listing them, so a new `*.test.ts` runs without anyone
+editing a list. The `*.pglite.test.ts` tests run every migration in an in-process Postgres, so they
+don't need Docker. The `*.e2e.test.ts` tests need the local stack (`scripts/mcp-e2e.sh`), so the
+script leaves them out, along with the few files its header names: they need more than a checkout
+(the local stack, Playwright's browser, zsh).
 
 ## The website
 
