@@ -1,6 +1,6 @@
 // Unit tests for the pure markdown helpers: deno test notes.test.ts
 import { assert, assertEquals, assertThrows } from "jsr:@std/assert@1";
-import { appendText, applyEdits, broadenQuery, coerce, findTables, fitLines, isTextType, mimeOf, outline, parseQuery, replaceTable, searchFilter, searchInMemory, setChecklistItem, sliceLines, snippet, sortChecklist, tableMarkdown, titleOf, previewOf, wikiLinks } from "./notes.ts";
+import { appendText, applyEdits, broadenQuery, coerce, findTables, fitLines, isTextType, mimeOf, outline, parseQuery, replaceTable, searchFilter, searchInMemory, setChecklistItem, sliceLines, snippet, sortChecklist, tableMarkdown, titleOf, previewOf, wikiLinks, parseType, stripMarkup, tableCells, typeSpec } from "./notes.ts";
 
 Deno.test("titles follow the app's rules", () => {
   const cases: [string, string][] = [
@@ -207,4 +207,74 @@ Deno.test("wiki links are listed as written, once each, outside code", () => {
     "Again [[Reading list]] and `[[inline code]]`\n```\n[[in a block]]\n```\n[[]] [[Someday]]";
   assertEquals(wikiLinks(body), ["Projects/Kitchen remodel", "Reading list", "Kitchen remodel", "Someday"]);
   assertEquals(wikiLinks("No links here"), []);
+});
+
+Deno.test("stripMarkup removes line markup and keeps the text", () => {
+  const cases: [string, string][] = [
+    ["## Heading", "Heading"],
+    ["- item", "item"],
+    ["+ plus item", "plus item"],
+    ["3. numbered", "numbered"],
+    ["4) numbered paren", "numbered paren"],
+    ["- [ ] open task", "open task"],
+    ["- [x] done task", "done task"],
+    ["> quote", "quote"],
+    ["a [link](https://example.com/x) here", "a link here"],
+    ["**bold** and __bold__ and ~~gone~~", "bold and bold and gone"],
+    ["*italic* and _italic_", "italic and italic"],
+    ["use `code` here", "use code here"],
+    ["<b>tag</b> text", "tag text"],
+    ["text <!-- note --> end", "text  end"],
+    ["```ts", ""],
+    ["---", ""],
+    ["| a | b |", "a  b"],
+    ["snake_case_name", "snake_case_name"],
+    ["", ""],
+  ];
+  for (const [input, want] of cases) assertEquals(stripMarkup(input), want, JSON.stringify(input));
+});
+
+Deno.test("parseType reads every column kind", () => {
+  assertEquals(parseType("text"), { kind: "text" });
+  assertEquals(parseType("number"), { kind: "number" });
+  assertEquals(parseType("date"), { kind: "date" });
+  assertEquals(parseType("scale 1-10"), { kind: "scale", min: 1, max: 10 });
+  assertEquals(parseType("choice A|B|C"), { kind: "choice", options: ["A", "B", "C"] });
+});
+
+Deno.test("parseType is forgiving about case, spaces and unknown kinds", () => {
+  assertEquals(parseType("Number"), { kind: "number" });
+  assertEquals(parseType("  DATE  "), { kind: "date" });
+  assertEquals(parseType("Scale 2 - 5"), { kind: "scale", min: 2, max: 5 });
+  assertEquals(parseType("choice  A | B "), { kind: "choice", options: ["A", "B"] });
+  assertEquals(parseType("something else"), { kind: "text" });
+  assertEquals(parseType(""), { kind: "text" });
+});
+
+Deno.test("parseType falls back to text for a choice with no options", () => {
+  assertEquals(parseType("choice"), { kind: "text" });
+  assertEquals(parseType("choice "), { kind: "text" });
+  assertEquals(parseType("choice | |"), { kind: "text" });
+});
+
+Deno.test("typeSpec writes what parseType reads", () => {
+  for (const spec of ["text", "number", "date", "scale 1-10", "scale 0-5", "choice A|B|C", "choice Yes|No"]) {
+    assertEquals(typeSpec(parseType(spec)), spec);
+  }
+  assertEquals(typeSpec(parseType("Number")), "number");
+});
+
+Deno.test("tableCells splits a row into trimmed cells", () => {
+  assertEquals(tableCells("| a | b | c |"), ["a", "b", "c"]);
+  assertEquals(tableCells("a | b | c"), ["a", "b", "c"]);
+  assertEquals(tableCells("| a | b"), ["a", "b"]);
+  assertEquals(tableCells("a | b |"), ["a", "b"]);
+  assertEquals(tableCells("   |   x   |   y   |   "), ["x", "y"]);
+});
+
+Deno.test("tableCells keeps empty cells and escaped pipes", () => {
+  assertEquals(tableCells("| a |  | c |"), ["a", "", "c"]);
+  assertEquals(tableCells("| | |"), ["", ""]);
+  assertEquals(tableCells("| a \\| b | c |"), ["a | b", "c"]);
+  assertEquals(tableCells("| a | b \\|"), ["a", "b |"]);
 });
