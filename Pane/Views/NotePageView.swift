@@ -26,6 +26,9 @@ final class NotePageSandbox: NSObject, WKScriptMessageHandlerWithReply, WKScript
     var onFailure: ([String]) -> Void = { _ in }
     /// A text field in the page gained or lost focus (the app keeps receipts out of its way).
     var onFocus: (Bool) -> Void = { _ in }
+    /// The page's web content process ended (iOS ends a background app's when it needs the memory):
+    /// the view loads the page again. WebKit's own reload is a navigation the sandbox refuses.
+    var onEnded: () -> Void = {}
     /// Requests and navigations the sandbox stopped (for the Dev readout and tests).
     private(set) var blocked: [String] = []
 
@@ -159,6 +162,7 @@ final class NotePageSandbox: NSObject, WKScriptMessageHandlerWithReply, WKScript
         onReady = {}
         onFailure = { _ in }
         onFocus = { _ in }
+        onEnded = {}
         onUpdate = { _ in }
         onData = { _ in throw NotePage.OpError("Not available.") }
         files = { _ in nil }
@@ -583,6 +587,8 @@ final class NotePageSandbox: NSObject, WKScriptMessageHandlerWithReply, WKScript
         return .cancel
     }
 
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { onEnded() }
+
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         blocked.append("window \(action.request.url?.absoluteString ?? "")")
         return nil
@@ -666,6 +672,10 @@ struct NotePageView: View {
     @State private var failed: String?
     @State private var ready = false
     @State private var snapshotTask: Task<Void, Never>?
+    /// Starts the page while the view is in a window and ends it when the view leaves one.
+    @State private var life = NotePageLife()
+    /// Changes on every leave, so the view is drawn again and hands `life` its actions.
+    @State private var left = 0
     /// The version on screen, and a newer one waiting while you use this one.
     @State private var shown: String?
     @State private var pending: String?
@@ -694,70 +704,83 @@ struct NotePageView: View {
         .onAppear { if shown == nil { shown = html } }
         .onChange(of: html) { _, now in Task { await arrived(now) } }
         .task(id: pending) { await waitForIdle() }
-        .task(id: current) {
-            let html = current
-            let restore = carry
-            carry = nil
-            do {
-                let s = try await NotePageSandbox.make()
-                guard !Task.isCancelled else { s.disconnect(); return }
-                #if os(iOS)
-                s.webView.scrollView.isScrollEnabled = scrolls
-                #endif
-                s.onUpdate = onUpdate
-                s.isWidget = snapshotVariant == "widget"
-                if zoom != 1 { s.webView.pageZoom = zoom }
-                ready = false
-                s.onReady = { [weak s, noteID, html, scheme, snapshotVariant] in
-                    guard let s else { return }
-                    s.onReady = {}
-                    NotePageTiming.shown(noteID, "interactive")
-                    withAnimation(.easeOut(duration: 0.15)) { ready = true }
-                    onReady()
-                    NotePageLive.register(s.webView, noteID)
-                    // The picture for next time, once the page has settled.
-                    snapshotTask?.cancel()
-                    if preview == nil {
-                        snapshotTask = Task { @MainActor [weak s] in
-                            do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
-                            guard let s else { return }
-                            NotePageSnapshots.shared.take(s.webView, noteID, html: html, dark: scheme == .dark, variant: snapshotVariant)
-                        }
-                    }
-                }
-                s.onFailure = onFailure
-                s.onFocus = onFocus
-                (s.webView as? NotePageWebView)?.onAppFolder = onAppFolder
-                s.onData = onData
-                s.files = files
-                s.load(html: html, body: text, data: preview ?? NotePageDataStore.shared.doc(noteID), restore: restore)
-                sandbox?.disconnect()
-                sandbox = s
-                // An app that hasn't drawn after 8 seconds didn't open (a module that never loads, an
-                // endless loop): the same as a script error.
-                if snapshotVariant == "full" {
-                    let loaded = html
-                    // This task belongs to the view. Leaving or swapping versions cancels its
-                    // timeout, rather than keeping the departed web view alive for eight seconds.
-                    do { try await Task.sleep(for: .seconds(8)) } catch { return }
-                    if sandbox === s, !ready, current == loaded { onFailure(["It didn't open within 8 seconds."]) }
-                }
-            } catch {
-                failed = error.localizedDescription
-            }
-        }
-        .onDisappear {
+        // The page runs while this view is in a window, not between SwiftUI's appear and disappear:
+        // on iPhone, a note opened again after Back got a disappear with no appear after it while it
+        // stayed on screen, which left only the picture of the app, and a picture takes no touch.
+        .background(PageWindowProbe(life: life, visit: left, start: { start() }, left: {
             snapshotTask?.cancel()
             snapshotTask = nil
-            sandbox?.disconnect()
             sandbox = nil
             ready = false
-        }
+            left += 1
+        }))
+        .onChange(of: current) { _, _ in if life.inWindow { start() } }
         .onChange(of: text) { _, now in sandbox?.push(body: now, data: preview ?? NotePageDataStore.shared.doc(noteID)) }
         .onChange(of: insetBottom) { _, now in sandbox?.setInsets(bottom: now) }
         .onChange(of: zoom) { _, now in sandbox?.webView.pageZoom = now }
         .onChange(of: ready) { _, now in if now, insetBottom > 0 { sandbox?.setInsets(bottom: insetBottom) } }
         .onChange(of: NotePageDataStore.shared.docs[noteID]) { _, _ in if preview == nil { sandbox?.push(body: text, data: NotePageDataStore.shared.doc(noteID)) } }
+    }
+
+    /// Loads the version on screen in a new web view, which replaces the one before once loaded.
+    private func start() {
+        life.opening?.cancel()
+        life.opening = Task { await open() }
+    }
+
+    private func open() async {
+        let html = current
+        let restore = carry
+        carry = nil
+        do {
+            let s = try await NotePageSandbox.make()
+            guard !Task.isCancelled else { s.disconnect(); return }
+            #if os(iOS)
+            s.webView.scrollView.isScrollEnabled = scrolls
+            #endif
+            s.onUpdate = onUpdate
+            s.isWidget = snapshotVariant == "widget"
+            if zoom != 1 { s.webView.pageZoom = zoom }
+            ready = false
+            s.onReady = { [weak s, noteID, html, scheme, snapshotVariant] in
+                guard let s else { return }
+                s.onReady = {}
+                NotePageTiming.shown(noteID, "interactive")
+                withAnimation(.easeOut(duration: 0.15)) { ready = true }
+                onReady()
+                NotePageLive.register(s.webView, noteID)
+                // The picture for next time, once the page has settled.
+                snapshotTask?.cancel()
+                if preview == nil {
+                    snapshotTask = Task { @MainActor [weak s] in
+                        do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
+                        guard let s else { return }
+                        NotePageSnapshots.shared.take(s.webView, noteID, html: html, dark: scheme == .dark, variant: snapshotVariant)
+                    }
+                }
+            }
+            s.onFailure = onFailure
+            s.onFocus = onFocus
+            s.onEnded = { start() }
+            (s.webView as? NotePageWebView)?.onAppFolder = onAppFolder
+            s.onData = onData
+            s.files = files
+            s.load(html: html, body: text, data: preview ?? NotePageDataStore.shared.doc(noteID), restore: restore)
+            sandbox?.disconnect()
+            sandbox = s
+            life.sandbox = s
+            // An app that hasn't drawn after 8 seconds didn't open (a module that never loads, an
+            // endless loop): the same as a script error.
+            if snapshotVariant == "full" {
+                let loaded = html
+                // Leaving or swapping versions cancels this task and its
+                // timeout, rather than keeping the departed web view alive for eight seconds.
+                do { try await Task.sleep(for: .seconds(8)) } catch { return }
+                if sandbox === s, !ready, current == loaded { onFailure(["It didn't open within 8 seconds."]) }
+            }
+        } catch {
+            failed = error.localizedDescription
+        }
     }
 
     /// "Claude updated this app · Switch", while you're in the middle of something.
@@ -1103,13 +1126,96 @@ private final class DragsStayInApp: UIPanGestureRecognizer, UIGestureRecognizerD
 }
 #endif
 
+/// Whether a note's page is in a window, and what it has running: the page starts when its view
+/// enters a window and ends when it leaves, even when the view's own state is already gone (the
+/// actions are dropped on leaving, so a departed view and its web view aren't kept alive).
+@MainActor
+final class NotePageLife {
+    private(set) var inWindow = false
+    var sandbox: NotePageSandbox?
+    var opening: Task<Void, Never>?
+    private var start: (() -> Void)?
+    private var left: (() -> Void)?
+    /// In a window before the view handed over its actions: it starts once they come.
+    private var waiting = false
+
+    /// The view's actions, handed over each time it's drawn.
+    func install(start: @escaping () -> Void, left: @escaping () -> Void) {
+        self.start = start
+        self.left = left
+        if waiting, inWindow { waiting = false; start() }
+    }
+
+    func moved(inWindow now: Bool) {
+        guard now != inWindow else { return }
+        inWindow = now
+        if now {
+            if let start { start() } else { waiting = true }
+        } else {
+            waiting = false
+            opening?.cancel()
+            opening = nil
+            sandbox?.disconnect()
+            sandbox = nil
+            let left = left
+            start = nil
+            self.left = nil
+            left?()
+        }
+    }
+}
+
 #if os(iOS)
+private struct PageWindowProbe: UIViewRepresentable {
+    let life: NotePageLife
+    let visit: Int
+    let start: () -> Void
+    let left: () -> Void
+    func makeUIView(context: Context) -> Probe {
+        let v = Probe(life: life)
+        v.isUserInteractionEnabled = false
+        return v
+    }
+    func updateUIView(_ v: Probe, context: Context) { life.install(start: start, left: left) }
+
+    final class Probe: UIView {
+        let life: NotePageLife
+        init(life: NotePageLife) { self.life = life; super.init(frame: .zero) }
+        required init?(coder: NSCoder) { fatalError() }
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            // After this update, and where it is then: a view moved within one pass never leaves.
+            DispatchQueue.main.async { [life, weak self] in life.moved(inWindow: self?.window != nil) }
+        }
+    }
+}
+
 private struct WebViewHost: UIViewRepresentable {
     let view: WKWebView
     func makeUIView(context: Context) -> WKWebView { view }
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 }
 #else
+private struct PageWindowProbe: NSViewRepresentable {
+    let life: NotePageLife
+    let visit: Int
+    let start: () -> Void
+    let left: () -> Void
+    func makeNSView(context: Context) -> Probe { Probe(life: life) }
+    func updateNSView(_ v: Probe, context: Context) { life.install(start: start, left: left) }
+
+    final class Probe: NSView {
+        let life: NotePageLife
+        init(life: NotePageLife) { self.life = life; super.init(frame: .zero) }
+        required init?(coder: NSCoder) { fatalError() }
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            DispatchQueue.main.async { [life, weak self] in life.moved(inWindow: self?.window != nil) }
+        }
+    }
+}
+
 private struct WebViewHost: NSViewRepresentable {
     let view: WKWebView
     func makeNSView(context: Context) -> WKWebView { view }
