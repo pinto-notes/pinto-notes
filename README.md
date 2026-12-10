@@ -176,7 +176,7 @@ The Mac app and the iPhone Simulator build with no Apple account. For your own b
 scripts/qa-test.sh --smoke                           # a first check, about a minute after setup.sh
 scripts/qa-test.sh                                   # every Mac unit and interaction test, 20 to 30 minutes
 scripts/prepush.sh --tests                           # before a push: compiles what ships, runs the suites you touched
-deno test --allow-all supabase/functions/mcp/notes.test.ts
+scripts/server-test.sh                               # every server unit test
 scripts/mcp-e2e.sh                                   # MCP end-to-end, against the local stack
 scripts/share-e2e.sh                                 # share links end-to-end, against the local stack
 (cd web && pnpm install && pnpm test && pnpm build)  # the site
