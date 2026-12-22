@@ -8,6 +8,8 @@
   <a href="https://github.com/pinto-notes/pinto-notes/stargazers"><img src="https://img.shields.io/github/stars/pinto-notes/pinto-notes?style=for-the-badge&color=555" alt="GitHub stars"></a>
 </p>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-pinto-notes-pinto-notes-140a2a3c/badge.svg)](https://www.tensorblock.co/mcp/servers/github-pinto-notes-pinto-notes-140a2a3c)
+
 <p align="center">
   <a href="https://pintonotes.com">pintonotes.com</a> &nbsp;·&nbsp; <a href="https://apps.apple.com/app/id6817253103">On the App Store</a> &nbsp;·&nbsp; <a href="#connect-an-ai-in-a-minute">Connect an AI</a> &nbsp;·&nbsp; <a href="#contribute">Contribute</a> &nbsp;·&nbsp; Formerly Amber Notes
 </p>
